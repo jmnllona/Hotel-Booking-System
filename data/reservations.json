@@ -1,0 +1,11 @@
+[
+  {
+    "reservationId": 3,
+    "customerName": "e.g. Gehlee",
+    "roomId": 303,
+    "checkIn": "2026-11-24",
+    "checkOut": "2026-11-25",
+    "totalPrice": 3500.0,
+    "status": "Pending"
+  }
+]
