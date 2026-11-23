@@ -52,7 +52,6 @@ showPanel(new reservationsTablePanel(this));
 
         viewRoomsButton = new javax.swing.JButton();
         createReservationButton = new javax.swing.JButton();
-        updateReservationButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
 
         viewRoomsButton.setText("View ");
@@ -60,9 +59,6 @@ showPanel(new reservationsTablePanel(this));
 
         createReservationButton.setText("Create ");
         createReservationButton.addActionListener(this::createReservationButtonActionPerformed);
-
-        updateReservationButton.setText("Update ");
-        updateReservationButton.addActionListener(this::updateReservationButtonActionPerformed);
 
         javax.swing.GroupLayout contentPanelLayout = new javax.swing.GroupLayout(contentPanel);
         contentPanel.setLayout(contentPanelLayout);
@@ -86,9 +82,7 @@ showPanel(new reservationsTablePanel(this));
                         .addComponent(viewRoomsButton)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(createReservationButton)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(updateReservationButton)
-                        .addGap(0, 489, Short.MAX_VALUE))
+                        .addGap(0, 573, Short.MAX_VALUE))
                     .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
@@ -98,8 +92,7 @@ showPanel(new reservationsTablePanel(this));
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(viewRoomsButton)
-                    .addComponent(createReservationButton)
-                    .addComponent(updateReservationButton, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(createReservationButton))
                 .addGap(18, 18, 18)
                 .addComponent(contentPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -116,12 +109,6 @@ showPanel(new reservationsTablePanel(this));
       
     }//GEN-LAST:event_viewRoomsButtonActionPerformed
 
-    private void updateReservationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateReservationButtonActionPerformed
-  
-     Toast.show(this, "hello");
-        showPanel(new updateReservationPanel(this ,new Reservation(), false));   // TODO add your handling code here:
-    }//GEN-LAST:event_updateReservationButtonActionPerformed
-
     private void createReservationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createReservationButtonActionPerformed
        
         showPanel(new reservationFormPanel(parent));
@@ -132,7 +119,6 @@ showPanel(new reservationsTablePanel(this));
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel contentPanel;
     private javax.swing.JButton createReservationButton;
-    private javax.swing.JButton updateReservationButton;
     private javax.swing.JButton viewRoomsButton;
     // End of variables declaration//GEN-END:variables
 }

@@ -7,5 +7,41 @@
     "checkOut": "2026-11-25",
     "totalPrice": 3500.0,
     "status": "Pending"
+  },
+  {
+    "reservationId": 4,
+    "customerName": "e.g. Gehlee",
+    "roomId": 303,
+    "checkIn": "2026-11-26",
+    "checkOut": "2026-11-28",
+    "totalPrice": 7000.0,
+    "status": "Pending"
+  },
+  {
+    "reservationId": 5,
+    "customerName": "e.g. Gehlee",
+    "roomId": 303,
+    "checkIn": "2026-11-27",
+    "checkOut": "2026-11-29",
+    "totalPrice": 7000.0,
+    "status": "Pending"
+  },
+  {
+    "reservationId": 7,
+    "customerName": "hellp",
+    "roomId": 203,
+    "checkIn": "2026-11-24",
+    "checkOut": "2026-11-26",
+    "totalPrice": 5000.0,
+    "status": "Pending"
+  },
+  {
+    "reservationId": 8,
+    "customerName": "ddee",
+    "roomId": 101,
+    "checkIn": "2026-11-21",
+    "checkOut": "2026-11-23",
+    "totalPrice": 3000.0,
+    "status": "Pending"
   }
 ]
