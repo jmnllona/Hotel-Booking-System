@@ -135,7 +135,7 @@ showPanel(new dashboardPanel(this));        // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-     showPanel(new reservationManagementPanel(this, "View"));     // TODO add your handling code here:
+     showPanel(new reservationManagementPanel(this));     // TODO add your handling code here:
     }//GEN-LAST:event_jButton3ActionPerformed
 
  

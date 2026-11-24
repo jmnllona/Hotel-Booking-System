@@ -22,7 +22,7 @@ import java.util.Optional;
  */
 public class updateReservationPanel extends javax.swing.JPanel {
 
-    private reservationManagementPanel parent;
+    private MainFrame parent;
     private final RoomService roomService = new RoomService("data/rooms.json");
     private final ReservationService reservationService = new ReservationService("data/reservations.json");
     private Reservation reservation;
@@ -131,7 +131,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
     /**
      * Creates new form updateReservationPanel
      */
-    public updateReservationPanel(reservationManagementPanel parent, Reservation reservation, boolean show ) {
+    public updateReservationPanel(MainFrame parent, Reservation reservation, boolean show ) {
         if (!show) {
         } else {
 

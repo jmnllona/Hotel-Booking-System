@@ -20,17 +20,14 @@ public class reservationManagementPanel extends javax.swing.JPanel {
     /**
      * Creates new form reservationManagementPanel
      */
-    public reservationManagementPanel(MainFrame parent, String screen) {
+    public reservationManagementPanel(MainFrame parent) {
         
         initComponents();
         this.parent = parent;
         
         contentPanel.setLayout(new BorderLayout());
-        switch(screen){
-            case "Create":  showPanel(new reservationFormPanel());  break;
-            case "View" :   showPanel(new reservationsTablePanel(this)); break;
-            default: break;
-        }
+        showPanel(new reservationsTablePanel(parent));
+      
 
     }
     
@@ -53,16 +50,12 @@ public class reservationManagementPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        viewRoomsButton = new javax.swing.JButton();
         createReservationButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
-
-        viewRoomsButton.setBackground(new java.awt.Color(204, 204, 255));
-        viewRoomsButton.setText("View ");
-        viewRoomsButton.addActionListener(this::viewRoomsButtonActionPerformed);
+        jLabel1 = new javax.swing.JLabel();
 
         createReservationButton.setBackground(new java.awt.Color(204, 204, 255));
-        createReservationButton.setText("Create ");
+        createReservationButton.setText("+ New Reservation");
         createReservationButton.addActionListener(this::createReservationButtonActionPerformed);
 
         javax.swing.GroupLayout contentPanelLayout = new javax.swing.GroupLayout(contentPanel);
@@ -76,28 +69,26 @@ public class reservationManagementPanel extends javax.swing.JPanel {
             .addGap(0, 368, Short.MAX_VALUE)
         );
 
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jLabel1.setText("Reservation Management");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(viewRoomsButton)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(createReservationButton)
-                        .addGap(0, 573, Short.MAX_VALUE))
-                    .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 340, Short.MAX_VALUE)
+                .addComponent(createReservationButton, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(viewRoomsButton)
-                    .addComponent(createReservationButton))
+                    .addComponent(createReservationButton)
+                    .addComponent(jLabel1))
                 .addGap(18, 18, 18)
                 .addComponent(contentPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -108,15 +99,9 @@ public class reservationManagementPanel extends javax.swing.JPanel {
     
     
     
-    private void viewRoomsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewRoomsButtonActionPerformed
-       showPanel(new reservationsTablePanel(this));
-
-      
-    }//GEN-LAST:event_viewRoomsButtonActionPerformed
-
     private void createReservationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createReservationButtonActionPerformed
        
-        showPanel(new reservationFormPanel());
+        parent.showPanel(new reservationFormPanel());
           // TODO add your handling code here:
     }//GEN-LAST:event_createReservationButtonActionPerformed
 
@@ -124,6 +109,6 @@ public class reservationManagementPanel extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel contentPanel;
     private javax.swing.JButton createReservationButton;
-    private javax.swing.JButton viewRoomsButton;
+    private javax.swing.JLabel jLabel1;
     // End of variables declaration//GEN-END:variables
 }

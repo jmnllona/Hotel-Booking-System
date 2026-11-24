@@ -17,13 +17,13 @@ import javax.swing.table.DefaultTableModel;
 public class reservationsTablePanel extends javax.swing.JPanel {
 
     private final ReservationService reservationService = new ReservationService("data/reservations.json");
-    private final reservationManagementPanel parent;
+    private final MainFrame parent;
     private Reservation selectedReservation;
 
     /**
      * Creates new form reservationsTablePanel
      */
-    public reservationsTablePanel(reservationManagementPanel parent) {
+    public reservationsTablePanel(MainFrame parent) {
         initComponents();
 
         this.parent = parent;
@@ -187,7 +187,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         reservationTable.setShowGrid(false);
         jScrollPane1.setViewportView(reservationTable);
 
-        lblSelected.setText("No reservation selected");
+        lblSelected.setText("Select a row to edit/delete");
 
         btnEdit.setBackground(new java.awt.Color(204, 204, 255));
         btnEdit.setText("Edit");
@@ -222,20 +222,16 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(267, Short.MAX_VALUE)
                 .addComponent(lblSelected, javax.swing.GroupLayout.PREFERRED_SIZE, 297, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 279, Short.MAX_VALUE)
                 .addComponent(selectionBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(selectionBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(selectionBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(lblSelected, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                .addGap(0, 6, Short.MAX_VALUE))
+                .addContainerGap()
+                .addComponent(lblSelected, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
@@ -248,22 +244,22 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 381, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 387, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
     private void handleFocus(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_handleFocus
         // TODO add your handling code here:
 
-        parent.showPanel(new updateReservationPanel(parent, new Reservation(), true));
     }//GEN-LAST:event_handleFocus
 
     private void handleKeypress(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_handleKeypress
         // TODO add your handling code here:
 
-        parent.showPanel(new updateReservationPanel(parent, new Reservation(), true));
+    
     }//GEN-LAST:event_handleKeypress
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
