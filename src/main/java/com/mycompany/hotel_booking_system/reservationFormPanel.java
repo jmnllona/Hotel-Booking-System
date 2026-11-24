@@ -21,6 +21,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
 
     private RoomService roomService = new RoomService("data/rooms.json");
     private ReservationService reservationService = new ReservationService("data/reservations.json");
+    private MainFrame parent;
 
     ;
 
@@ -82,8 +83,10 @@ private double calculateTotalPrice(double roomPrice) {
         return null;   // no errors
     }
 
-    public reservationFormPanel() {
+    public reservationFormPanel(MainFrame parent) {
         initComponents();
+        
+        this.parent = parent;
 
         cmbStatus.removeAllItems();
         cmbStatus.addItem("Pending");
@@ -114,6 +117,40 @@ public void clearForm() {
     }
     jTextField1.requestFocusInWindow();      // cursor back on the name field
 }
+
+
+
+
+
+
+ 
+    public void onDiscard(){
+        
+          int choice = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+               "Are you sure you want to discard your changes?",
+    "Discard Changes",
+                javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.QUESTION_MESSAGE);
+
+        if (choice == javax.swing.JOptionPane.YES_OPTION) {
+                   
+            parent.showPanel(new reservationManagementPanel(parent));
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -281,7 +318,7 @@ public void clearForm() {
     }//GEN-LAST:event_saveButtonActionPerformed
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed
-      clearForm();   // TODO add your handling code here:
+    onDiscard(); // TODO add your handling code here:
     }//GEN-LAST:event_clearButtonActionPerformed
 
 

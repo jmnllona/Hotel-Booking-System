@@ -212,7 +212,7 @@ private MainFrame parent;
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-     parent.showPanel(new reservationFormPanel()); // TODO add your handling code here:
+     parent.showPanel(new reservationFormPanel(parent)); // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
 
 

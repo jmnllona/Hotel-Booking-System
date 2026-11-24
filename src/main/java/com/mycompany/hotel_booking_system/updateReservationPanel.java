@@ -131,10 +131,8 @@ public class updateReservationPanel extends javax.swing.JPanel {
     /**
      * Creates new form updateReservationPanel
      */
-    public updateReservationPanel(MainFrame parent, Reservation reservation, boolean show ) {
-        if (!show) {
-        } else {
-
+    public updateReservationPanel(MainFrame parent, Reservation reservation ) {
+       
             initComponents();
             this.parent = parent;
             this.reservation = reservation;
@@ -145,9 +143,34 @@ public class updateReservationPanel extends javax.swing.JPanel {
             cmbStatus.addItem("Cancelled");
 
             initializeReservation(this.reservation);
-        }
+        
 
     }
+    
+    
+    
+    
+    public void onDiscard(){
+        
+          int choice = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+               "Are you sure you want to discard your changes?",
+    "Discard Changes",
+                javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.QUESTION_MESSAGE);
+
+        if (choice == javax.swing.JOptionPane.YES_OPTION) {
+                   
+            parent.showPanel(new reservationManagementPanel(parent));
+        }
+    }
+    
+    
+    
+    
+    
+    
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -297,7 +320,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void resetFormButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_resetFormButtonActionPerformed
-                     initializeReservation(this.reservation);        // TODO add your handling code here:
+                    onDiscard();   // TODO add your handling code here:
     }//GEN-LAST:event_resetFormButtonActionPerformed
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed

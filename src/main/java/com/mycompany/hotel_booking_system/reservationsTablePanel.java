@@ -115,7 +115,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
     // ---------- edit ----------
     private void onEdit() {
         if (selectedReservation == null) return;
-        parent.showPanel(new updateReservationPanel(parent ,selectedReservation, true)); ;
+        parent.showPanel(new updateReservationPanel(parent ,selectedReservation)); ;
     }
 
     // ---------- reload table ----------
