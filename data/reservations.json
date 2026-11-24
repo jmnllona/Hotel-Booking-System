@@ -43,5 +43,14 @@
     "checkOut": "2026-11-23",
     "totalPrice": 3000.0,
     "status": "Pending"
+  },
+  {
+    "reservationId": 9,
+    "customerName": "e.g. Gehlee",
+    "roomId": 203,
+    "checkIn": "2026-11-05",
+    "checkOut": "2026-11-18",
+    "totalPrice": 32500.0,
+    "status": "Pending"
   }
 ]

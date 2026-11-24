@@ -5,8 +5,8 @@
 package com.mycompany.hotel_booking_system;
 
 import com.mycompany.hotel_booking_system.models.Room;
-import com.mycompany.hotel_booking_system.models.Reservation;
 import com.mycompany.hotel_booking_system.Service.RoomService;
+import com.mycompany.hotel_booking_system.models.Reservation;
 import com.mycompany.hotel_booking_system.Service.ReservationService;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
