@@ -1,9 +1,7 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  */
-
-import com.mycompany.hotel_booking_system.MainFrame;
-import com.mycompany.hotel_booking_system.dashboardPanel;
+package com.mycompany.hotel_booking_system;
 import javax.swing.JFrame;
 
        

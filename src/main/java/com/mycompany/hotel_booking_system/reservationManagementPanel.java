@@ -20,14 +20,17 @@ public class reservationManagementPanel extends javax.swing.JPanel {
     /**
      * Creates new form reservationManagementPanel
      */
-    public reservationManagementPanel(MainFrame parent) {
+    public reservationManagementPanel(MainFrame parent, String screen) {
         
         initComponents();
         this.parent = parent;
         
         contentPanel.setLayout(new BorderLayout());
-showPanel(new reservationsTablePanel(this));
-
+        switch(screen){
+            case "Create":  showPanel(new reservationFormPanel());  break;
+            case "View" :   showPanel(new reservationsTablePanel(this)); break;
+            default: break;
+        }
 
     }
     
@@ -54,9 +57,11 @@ showPanel(new reservationsTablePanel(this));
         createReservationButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
 
+        viewRoomsButton.setBackground(new java.awt.Color(204, 204, 255));
         viewRoomsButton.setText("View ");
         viewRoomsButton.addActionListener(this::viewRoomsButtonActionPerformed);
 
+        createReservationButton.setBackground(new java.awt.Color(204, 204, 255));
         createReservationButton.setText("Create ");
         createReservationButton.addActionListener(this::createReservationButtonActionPerformed);
 
@@ -111,7 +116,7 @@ showPanel(new reservationsTablePanel(this));
 
     private void createReservationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createReservationButtonActionPerformed
        
-        showPanel(new reservationFormPanel(parent));
+        showPanel(new reservationFormPanel());
           // TODO add your handling code here:
     }//GEN-LAST:event_createReservationButtonActionPerformed
 

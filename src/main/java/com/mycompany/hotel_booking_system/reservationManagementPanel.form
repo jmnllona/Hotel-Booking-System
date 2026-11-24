@@ -49,6 +49,9 @@
   <SubComponents>
     <Component class="javax.swing.JButton" name="viewRoomsButton">
       <Properties>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+          <Color blue="ff" green="cc" red="cc" type="rgb"/>
+        </Property>
         <Property name="text" type="java.lang.String" value="View "/>
       </Properties>
       <Events>
@@ -57,6 +60,9 @@
     </Component>
     <Component class="javax.swing.JButton" name="createReservationButton">
       <Properties>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+          <Color blue="ff" green="cc" red="cc" type="rgb"/>
+        </Property>
         <Property name="text" type="java.lang.String" value="Create "/>
       </Properties>
       <Events>

@@ -23,13 +23,14 @@ import java.util.Optional;
 public class updateReservationPanel extends javax.swing.JPanel {
 
     private reservationManagementPanel parent;
-    private RoomService roomService = new RoomService("data/rooms.json");
+    private final RoomService roomService = new RoomService("data/rooms.json");
     private final ReservationService reservationService = new ReservationService("data/reservations.json");
     private Reservation reservation;
 
     private void initializeReservation(Reservation reservation) {
 
         // Customer name
+        IDlabel.setText(String.valueOf(reservation.getReservationId()));
         jTextField1.setText(reservation.getCustomerName());
 
         cmbRoom.removeAllItems();
@@ -162,7 +163,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         jLabel8 = new javax.swing.JLabel();
         cmbStatus = new javax.swing.JComboBox<>();
         jLabel1 = new javax.swing.JLabel();
-        clearButton = new javax.swing.JButton();
+        resetFormButton = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
         saveButton = new javax.swing.JButton();
         dateCheckIn = new com.toedter.calendar.JDateChooser();
@@ -173,7 +174,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         jLabel5 = new javax.swing.JLabel();
         jTextField1 = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
+        IDlabel = new javax.swing.JLabel();
 
         jLabel6.setText("Status:");
 
@@ -188,11 +189,13 @@ public class updateReservationPanel extends javax.swing.JPanel {
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setText("Update Reservation");
 
-        clearButton.setText("Cancel");
-        clearButton.addActionListener(this::clearButtonActionPerformed);
+        resetFormButton.setBackground(new java.awt.Color(204, 204, 255));
+        resetFormButton.setText("Discard Changes");
+        resetFormButton.addActionListener(this::resetFormButtonActionPerformed);
 
         jLabel2.setText("Customer's name:");
 
+        saveButton.setBackground(new java.awt.Color(204, 255, 204));
         saveButton.setText("Save Reservation");
         saveButton.addActionListener(this::saveButtonActionPerformed);
 
@@ -208,7 +211,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
 
         jLabel7.setText("Id:");
 
-        jLabel9.setText("0");
+        IDlabel.setText("0");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -220,23 +223,17 @@ public class updateReservationPanel extends javax.swing.JPanel {
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 256, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addGroup(layout.createSequentialGroup()
-                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addComponent(jLabel6)
-                                        .addComponent(clearButton)
-                                        .addComponent(jLabel8)
-                                        .addComponent(jLabel3)
-                                        .addComponent(jLabel5)
-                                        .addComponent(jLabel4))
-                                    .addGap(25, 25, 25))
-                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                    .addComponent(jLabel2)
-                                    .addGap(18, 18, 18)))
+                            .addComponent(jLabel6)
+                            .addComponent(resetFormButton)
+                            .addComponent(jLabel8)
+                            .addComponent(jLabel3)
+                            .addComponent(jLabel5)
+                            .addComponent(jLabel4)
                             .addGroup(layout.createSequentialGroup()
                                 .addGap(6, 6, 6)
-                                .addComponent(jLabel7)
-                                .addGap(92, 92, 92)))
+                                .addComponent(jLabel7))
+                            .addComponent(jLabel2))
+                        .addGap(25, 25, 25)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                 .addComponent(saveButton, javax.swing.GroupLayout.Alignment.TRAILING)
@@ -248,9 +245,9 @@ public class updateReservationPanel extends javax.swing.JPanel {
                                     .addGap(121, 121, 121))
                                 .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 243, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(cmbRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addContainerGap(229, Short.MAX_VALUE))
+                            .addComponent(IDlabel, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cmbRoom, javax.swing.GroupLayout.PREFERRED_SIZE, 243, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap(257, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -260,7 +257,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
                 .addGap(11, 11, 11)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(IDlabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -287,7 +284,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
                                     .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 41, Short.MAX_VALUE)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                    .addComponent(clearButton)
+                                    .addComponent(resetFormButton)
                                     .addComponent(saveButton))
                                 .addGap(18, 18, 18))
                             .addGroup(layout.createSequentialGroup()
@@ -299,9 +296,9 @@ public class updateReservationPanel extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_clearButtonActionPerformed
+    private void resetFormButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_resetFormButtonActionPerformed
+                     initializeReservation(this.reservation);        // TODO add your handling code here:
+    }//GEN-LAST:event_resetFormButtonActionPerformed
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
 
@@ -347,7 +344,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton clearButton;
+    private javax.swing.JLabel IDlabel;
     private javax.swing.JComboBox<Room> cmbRoom;
     private javax.swing.JComboBox<String> cmbStatus;
     private com.toedter.calendar.JDateChooser dateCheckIn;
@@ -360,9 +357,9 @@ public class updateReservationPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
     private javax.swing.JTextField jTextField1;
     private javax.swing.JLabel lblTotalPrice;
+    private javax.swing.JButton resetFormButton;
     private javax.swing.JButton saveButton;
     // End of variables declaration//GEN-END:variables
 }

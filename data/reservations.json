@@ -29,11 +29,11 @@
   {
     "reservationId": 7,
     "customerName": "hellp",
-    "roomId": 203,
+    "roomId": 101,
     "checkIn": "2026-11-24",
     "checkOut": "2026-11-26",
-    "totalPrice": 5000.0,
-    "status": "Pending"
+    "totalPrice": 3000.0,
+    "status": "Confirmed"
   },
   {
     "reservationId": 8,

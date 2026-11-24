@@ -19,10 +19,8 @@ import java.util.Date;
  */
 public class reservationFormPanel extends javax.swing.JPanel {
 
-    private MainFrame parent;
     private RoomService roomService = new RoomService("data/rooms.json");
-    ;
-private ReservationService reservationService = new ReservationService("data/reservations.json");
+    private ReservationService reservationService = new ReservationService("data/reservations.json");
 
     ;
 
@@ -84,24 +82,38 @@ private double calculateTotalPrice(double roomPrice) {
         return null;   // no errors
     }
 
-    public reservationFormPanel(MainFrame parent) {
+    public reservationFormPanel() {
         initComponents();
-        this.parent = parent;
 
         cmbStatus.removeAllItems();
         cmbStatus.addItem("Pending");
         cmbStatus.addItem("Confirmed");
         cmbStatus.addItem("Cancelled");
 
-        cmbRoom.removeAllItems();
-
-        for (Room r : roomService.getAvailableRooms()) {
-            cmbRoom.addItem(r);
-
-        }
-
+      loadAvailableRooms();
     }
+    
+    
 
+
+private void loadAvailableRooms() {
+    cmbRoom.removeAllItems();
+    for (Room r : roomService.getAvailableRooms()) {
+        cmbRoom.addItem(r);
+    }
+}
+
+public void clearForm() {
+    jTextField1.setText("");                 // customer name
+    loadAvailableRooms();                    // refresh rooms, selects the first one
+    dateCheckIn.setDate(null);
+    dateCheckOut.setDate(null);
+    lblTotalPrice.setText("₱0.00");
+    if (cmbStatus.getItemCount() > 0) {
+        cmbStatus.setSelectedIndex(0);       // back to "Pending"
+    }
+    jTextField1.requestFocusInWindow();      // cursor back on the name field
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -152,9 +164,11 @@ private double calculateTotalPrice(double roomPrice) {
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
+        clearButton.setBackground(new java.awt.Color(204, 204, 255));
         clearButton.setText("Cancel");
         clearButton.addActionListener(this::clearButtonActionPerformed);
 
+        saveButton.setBackground(new java.awt.Color(204, 255, 204));
         saveButton.setText("Save Reservation");
         saveButton.addActionListener(this::saveButtonActionPerformed);
 
@@ -257,14 +271,17 @@ private double calculateTotalPrice(double roomPrice) {
         Reservation newReservation = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
 
         reservationService.addReservation(newReservation);
-        roomService.updateStatus(roomId, "Reserved");
-         parent.showPanel(new reservationFormPanel(parent));
+  
+        roomService.updateStatus(roomId, status);
+        
+        clearForm();
+
 
 // TODO add your handling code here:
     }//GEN-LAST:event_saveButtonActionPerformed
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed
-        parent.showPanel(new reservationFormPanel(parent));    // TODO add your handling code here:
+      clearForm();   // TODO add your handling code here:
     }//GEN-LAST:event_clearButtonActionPerformed
 
 

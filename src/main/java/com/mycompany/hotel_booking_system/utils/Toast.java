@@ -42,7 +42,7 @@ public class Toast {
             }
         };
 
-        panel.setLayout(new FlowLayout(FlowLayout.CENTER, 200, 120));
+        panel.setLayout(new FlowLayout(FlowLayout.CENTER, 50, 30));
         panel.setOpaque(false);
 
         JLabel label = new JLabel(message);
