@@ -4,6 +4,10 @@
  */
 package com.mycompany.hotel_booking_system;
 
+import com.mycompany.hotel_booking_system.room_panels.roomManagementPanel;
+import com.mycompany.hotel_booking_system.reservation_panels.reservationManagementPanel;
+import com.mycompany.hotel_booking_system.utils.OptionPaneStyler;
+
 /**
  *
  * @author jeral
@@ -19,6 +23,7 @@ public class MainFrame extends javax.swing.JFrame {
      * Creates new form NewJFrame
      */
     public MainFrame() {
+          OptionPaneStyler.install(); 
         initComponents();
       
         
@@ -131,7 +136,7 @@ showPanel(new dashboardPanel(this));        // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        showPanel(new roomManagementPanel()); // TODO add your handling code here:
+        showPanel(new roomManagementPanel(this)); // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed

@@ -2,12 +2,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package com.mycompany.hotel_booking_system;
+package com.mycompany.hotel_booking_system.reservation_panels;
 
+import com.mycompany.hotel_booking_system.MainFrame;
 import com.mycompany.hotel_booking_system.models.Room;
 import com.mycompany.hotel_booking_system.Service.RoomService;
 import com.mycompany.hotel_booking_system.models.Reservation;
 import com.mycompany.hotel_booking_system.Service.ReservationService;
+import com.mycompany.hotel_booking_system.utils.Toast;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.time.ZoneId;
@@ -284,7 +286,8 @@ public void clearForm() {
 
         String error = validateForm();
         if (error != null) {
-            System.out.print(error);
+            System.err.print(error);
+                Toast.show(this, error, "Red");
             return;
         }
 // everything is valid, build the Reservation
@@ -308,10 +311,12 @@ public void clearForm() {
         Reservation newReservation = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
 
         reservationService.addReservation(newReservation);
-  
-        roomService.updateStatus(roomId, status);
+        roomService.updateStatus(roomId, status);     
+        Toast.show(this, "New Reservation Created!" , "Green");
+          
+        parent.showPanel(new reservationManagementPanel(parent));
         
-        clearForm();
+    
 
 
 // TODO add your handling code here:

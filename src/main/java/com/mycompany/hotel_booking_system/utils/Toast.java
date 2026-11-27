@@ -9,7 +9,7 @@ import javax.swing.*;
 
 public class Toast {
 
-    public static void show(Component parent, String message) {
+    public static void show(Component parent, String message, String color) {
 
         Window owner = SwingUtilities.getWindowAncestor(parent);
 
@@ -30,23 +30,28 @@ public class Toast {
                     RenderingHints.KEY_ANTIALIASING,
                     RenderingHints.VALUE_ANTIALIAS_ON
                 );
-
-                g2.setColor(new Color(45, 45, 45));
+                switch (color){
+                    case "Green" :  g2.setColor(new Color(204, 255, 204)); break;
+                    case "Red" :  g2.setColor(new Color(255, 204, 204)); break;
+                    case "neutral" :  g2.setColor(new Color(204, 204, 255)); break;
+                }
+               
 
                 g2.fillRoundRect(
                     0, 0, getWidth(), getHeight(),
-                    20, 20
+                    10, 10
                 );
 
                 g2.dispose();
             }
         };
 
-        panel.setLayout(new FlowLayout(FlowLayout.CENTER, 50, 30));
+        panel.setLayout(new FlowLayout(FlowLayout.CENTER, 40, 10));
         panel.setOpaque(false);
 
+        panel.setBorder(new javax.swing.border.LineBorder(new Color(100, 100, 200), 1, true));
         JLabel label = new JLabel(message);
-        label.setForeground(Color.WHITE);
+        label.setForeground(Color.BLACK);
 
         panel.add(label);
 
@@ -56,19 +61,23 @@ public class Toast {
 
         // Position at bottom center
         int x = owner.getX()
-                + (owner.getWidth() - toast.getWidth()) / 2;
+                + (owner.getWidth() - toast.getWidth()-30);
 
         int y = owner.getY()
                 + owner.getHeight()
                 - toast.getHeight()
-                - 60;
+                - 45;
 
         toast.setLocation(x, y);
 
-        toast.setVisible(true);
+   
+        Timer start = new Timer(250, e -> toast.setVisible(true) );
+
+        start.setRepeats(false);
+        start.start();
 
         // Hide after 2.5 seconds
-        Timer timer = new Timer(2500, e -> toast.dispose());
+        Timer timer = new Timer(10500, e -> toast.dispose());
 
         timer.setRepeats(false);
         timer.start();

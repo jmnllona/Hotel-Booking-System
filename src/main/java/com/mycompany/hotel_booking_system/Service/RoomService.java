@@ -87,10 +87,34 @@ public class RoomService {
         save();
         return true;
     }
+    
+     public boolean updateRoom(Room  r) {
+         int id = r.getRoomId();
+        Optional<Room> room = findById(id);
+        if (room.isEmpty()) return false;
+        room.get().setRoomType(r.getRoomType());
+           room.get().setPrice(r.getPrice());
+              room.get().setStatus(r.getStatus());
+        
+        save();
+        return true;
+    }
 
     public boolean deleteRoom(int id) {
         boolean removed = rooms.removeIf(r -> r.getRoomId() == id);
         if (removed) save();
         return removed;
     }
+    
+    
+    public int generateNextId() {
+        int max = 0;
+        for (Room r : rooms) {
+            max = Math.max(max, r.getRoomId());
+        }
+        return max + 1;
+    }
+    
+    
 }
+

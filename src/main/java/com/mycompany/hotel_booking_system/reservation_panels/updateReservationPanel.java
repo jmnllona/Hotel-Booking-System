@@ -2,8 +2,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package com.mycompany.hotel_booking_system;
+package com.mycompany.hotel_booking_system.reservation_panels;
 
+import com.mycompany.hotel_booking_system.MainFrame;
 import com.mycompany.hotel_booking_system.models.Reservation;
 import com.mycompany.hotel_booking_system.Service.ReservationService;
 import com.mycompany.hotel_booking_system.models.Room;
@@ -37,7 +38,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
 
         Optional<Room> room = roomService.findById(reservation.getRoomId());
         if (room.isEmpty()) {
-            Toast.show(this, "Reservation Room not found.");
+            Toast.show(this, "Reservation Room not found." , "Red");
         } else {
             cmbRoom.addItem(room.get());
         }
@@ -351,8 +352,9 @@ public class updateReservationPanel extends javax.swing.JPanel {
         Reservation updated = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
 
         reservationService.updateReservation(updated);
-        Toast.show(this, "Reservation Updated");
-        parent.showPanel(new reservationsTablePanel(parent));
+        roomService.updateStatus(roomId, status);
+        Toast.show(this, "Reservation Updated!", "Green");
+        parent.showPanel(new reservationManagementPanel(parent));
 
         // TODO add your handling code here:
     }//GEN-LAST:event_saveButtonActionPerformed

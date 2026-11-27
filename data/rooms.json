@@ -15,7 +15,7 @@
     "roomId": 103,
     "roomType": "Single",
     "price": 1500.0,
-    "status": "Available"
+    "status": "Pending"
   },
   {
     "roomId": 104,
@@ -49,9 +49,9 @@
   },
   {
     "roomId": 204,
-    "roomType": "Double",
-    "price": 2500.0,
-    "status": "Maintenance"
+    "roomType": "Pending",
+    "price": 2501.0,
+    "status": "Single"
   },
   {
     "roomId": 205,
@@ -63,7 +63,7 @@
     "roomId": 301,
     "roomType": "Deluxe",
     "price": 3500.0,
-    "status": "Available"
+    "status": "Pending"
   },
   {
     "roomId": 302,
@@ -93,7 +93,7 @@
     "roomId": 401,
     "roomType": "Suite",
     "price": 5500.0,
-    "status": "Available"
+    "status": "Pending"
   },
   {
     "roomId": 402,
@@ -111,12 +111,24 @@
     "roomId": 404,
     "roomType": "Suite",
     "price": 5500.0,
-    "status": "Available"
+    "status": "Pending"
   },
   {
     "roomId": 405,
     "roomType": "Suite",
     "price": 8000.0,
+    "status": "Pending"
+  },
+  {
+    "roomId": 406,
+    "roomType": "Single",
+    "price": 1000.0,
+    "status": "Pending"
+  },
+  {
+    "roomId": 407,
+    "roomType": "Suite",
+    "price": 2000.0,
     "status": "Available"
   }
 ]

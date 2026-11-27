@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package com.mycompany.hotel_booking_system;
+import com.mycompany.hotel_booking_system.reservation_panels.reservationFormPanel;
 import com.mycompany.hotel_booking_system.Service.RoomService;
 import com.mycompany.hotel_booking_system.Service.ReservationService;
 

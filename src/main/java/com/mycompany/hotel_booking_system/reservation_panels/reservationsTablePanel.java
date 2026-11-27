@@ -2,8 +2,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package com.mycompany.hotel_booking_system;
+package com.mycompany.hotel_booking_system.reservation_panels;
 
+import com.mycompany.hotel_booking_system.MainFrame;
+import com.mycompany.hotel_booking_system.reservation_panels.updateReservationPanel;
 import com.mycompany.hotel_booking_system.models.Reservation;
 import com.mycompany.hotel_booking_system.Service.ReservationService;
 import java.util.List;
