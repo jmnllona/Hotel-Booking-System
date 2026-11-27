@@ -21,7 +21,7 @@
     "roomId": 104,
     "roomType": "Single",
     "price": 1500.0,
-    "status": "Reserved"
+    "status": "Pending"
   },
   {
     "roomId": 105,
@@ -33,7 +33,7 @@
     "roomId": 201,
     "roomType": "Double",
     "price": 2500.0,
-    "status": "Available"
+    "status": "Pending"
   },
   {
     "roomId": 202,
@@ -129,6 +129,6 @@
     "roomId": 407,
     "roomType": "Suite",
     "price": 2000.0,
-    "status": "Available"
+    "status": "Pending"
   }
 ]
