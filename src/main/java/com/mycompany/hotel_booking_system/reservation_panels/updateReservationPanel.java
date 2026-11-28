@@ -28,53 +28,123 @@ public class updateReservationPanel extends javax.swing.JPanel {
     private final ReservationService reservationService = new ReservationService("data/reservations.json");
     private Reservation reservation;
 
-    private void initializeReservation(Reservation reservation) {
+    // true while the form is being filled by code, so listeners don't react
+    private boolean loading = false;
 
-        // Customer name
+    // ---------- helpers ----------
+    private String toIso(Date d) {
+        return d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().toString();
+    }
+
+    private boolean isCheckedIn() {
+        return "Checked-In".equalsIgnoreCase(reservation.getStatus());
+    }
+
+    private boolean isCompleted() {
+        return "Completed".equalsIgnoreCase(reservation.getStatus());
+    }
+
+    // ---------- fill the form ----------
+    private void initializeReservation(Reservation reservation) {
+        loading = true;
+
         IDlabel.setText(String.valueOf(reservation.getReservationId()));
         jTextField1.setText(reservation.getCustomerName());
 
-        cmbRoom.removeAllItems();
+        dateCheckIn.setDate(java.sql.Date.valueOf(reservation.getCheckIn()));
+        dateCheckOut.setDate(java.sql.Date.valueOf(reservation.getCheckOut()));
 
-        Optional<Room> room = roomService.findById(reservation.getRoomId());
-        if (room.isEmpty()) {
-            Toast.show(this, "Reservation Room not found." , "Red");
-        } else {
-            cmbRoom.addItem(room.get());
-        }
+        loadAvailableRooms();
 
-        for (Room r : roomService.getAvailableRooms()) {
-            cmbRoom.addItem(r);
-
-        }
-
-        // Room
-        for (int i = 0; i < cmbRoom.getItemCount(); i++) {
-            Room currentRoom = cmbRoom.getItemAt(i);
-
-            if (currentRoom.getRoomId() == reservation.getRoomId()) {
-                cmbRoom.setSelectedItem(currentRoom);
-                break;
-            }
-        }
-
-        // Check-in date
-        dateCheckIn.setDate(
-                java.sql.Date.valueOf(reservation.getCheckIn())
-        );
-
-        // Check-out date
-        dateCheckOut.setDate(
-                java.sql.Date.valueOf(reservation.getCheckOut())
-        );
-
-        // Total price
-        lblTotalPrice.setText(
-                String.format("₱%.2f", reservation.getTotalPrice())
-        );
-
-        // Status
         cmbStatus.setSelectedItem(reservation.getStatus());
+        lblTotalPrice.setText(String.format("₱%.2f", reservation.getTotalPrice()));
+
+        applyStatusLocks();
+        loading = false;
+    }
+
+    // Checked-In: room, check-in date and status are locked (only name and check-out can change)
+    // Completed: everything is read-only
+    private void applyStatusLocks() {
+        boolean locked = isCheckedIn() || isCompleted();
+
+        cmbStatus.setEnabled(!locked);
+        cmbRoom.setEnabled(!locked);
+        dateCheckIn.setEnabled(!locked);
+
+        dateCheckOut.setEnabled(!isCompleted());
+        jTextField1.setEnabled(!isCompleted());
+        saveButton.setEnabled(!isCompleted());
+    }
+
+    // ---------- rooms depend on the chosen dates ----------
+    // The reservation's own room is always listed.
+    // Other rooms are listed only if they are free on the chosen dates.
+    private void loadAvailableRooms() {
+        Room previous = (Room) cmbRoom.getSelectedItem();
+        int preferredId = (previous != null) ? previous.getRoomId() : reservation.getRoomId();
+
+        boolean wasLoading = loading;
+        loading = true;
+        try {
+            cmbRoom.removeAllItems();
+
+            Optional<Room> own = roomService.findById(reservation.getRoomId());
+            if (own.isPresent()) {
+                cmbRoom.addItem(own.get());
+            } else {
+                Toast.show(this, "Reservation Room not found.", "Red");
+            }
+
+            boolean roomLocked = isCheckedIn() || isCompleted();
+            Date in = dateCheckIn.getDate();
+            Date out = dateCheckOut.getDate();
+
+            if (!roomLocked && in != null && out != null && out.after(in)) {
+                String checkIn = toIso(in);
+                String checkOut = toIso(out);
+
+                for (Room r : roomService.getAvailableRooms()) {   // must skip Maintenance rooms
+                    if (r.getRoomId() == reservation.getRoomId()) {
+                        continue;                                   // already added above
+                    }
+                    if (reservationService.isRoomAvailable(
+                            r.getRoomId(), checkIn, checkOut, reservation.getReservationId())) {
+                        cmbRoom.addItem(r);
+                    }
+                }
+            }
+
+            // keep the previous choice if it is still in the list
+            for (int i = 0; i < cmbRoom.getItemCount(); i++) {
+                if (cmbRoom.getItemAt(i).getRoomId() == preferredId) {
+                    cmbRoom.setSelectedIndex(i);
+                    break;
+                }
+            }
+        } finally {
+            loading = wasLoading;
+        }
+    }
+
+    private void onDatesChanged() {
+        if (loading) {
+            return;
+        }
+        loadAvailableRooms();
+        updatePrice();
+    }
+
+    private void updatePrice() {
+        Room r = (Room) cmbRoom.getSelectedItem();
+        if (r == null) {
+            lblTotalPrice.setText("₱0.00");
+            return;
+        }
+        double price = calculateTotalPrice(r.getPrice());   // shows "Invalid dates" itself if needed
+        if (price > 0) {
+            lblTotalPrice.setText(String.format("₱%.2f", price));
+        }
     }
 
     private double calculateTotalPrice(double roomPrice) {
@@ -102,15 +172,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
             return 0;
         }
 
-        double totalPrice = roomPrice * nights;
-        System.out.println(totalPrice);
-        System.out.println(start);
-        System.out.println(end);
-        System.out.println(checkIn);
-        System.out.println(checkOut);
-
-        return totalPrice;
-
+        return roomPrice * nights;
     }
 
     private String validateForm() {
@@ -132,56 +194,58 @@ public class updateReservationPanel extends javax.swing.JPanel {
     /**
      * Creates new form updateReservationPanel
      */
-    public updateReservationPanel(MainFrame parent, Reservation reservation ) {
-       
-            initComponents();
-            this.parent = parent;
-            this.reservation = reservation;
+    public updateReservationPanel(MainFrame parent, Reservation reservation) {
 
-            cmbStatus.removeAllItems();
+        initComponents();
+        this.parent = parent;
+        this.reservation = reservation;
+
+        // status choices depend on where the reservation is in its life
+        cmbStatus.removeAllItems();
+        if (isCheckedIn()) {
+            cmbStatus.addItem("Checked-In");
+        } else if (isCompleted()) {
+            cmbStatus.addItem("Completed");
+        } else {
             cmbStatus.addItem("Pending");
             cmbStatus.addItem("Confirmed");
             cmbStatus.addItem("Cancelled");
+        }
 
-            initializeReservation(this.reservation);
-        
+        initializeReservation(this.reservation);
 
+        // listeners are added after filling the form
+        dateCheckIn.addPropertyChangeListener("date", e -> onDatesChanged());
+        dateCheckOut.addPropertyChangeListener("date", e -> onDatesChanged());
     }
-    
-    
-    
-    
-    public void onDiscard(){
-        
-          int choice = javax.swing.JOptionPane.showConfirmDialog(
+
+    public void onDiscard() {
+
+        int choice = javax.swing.JOptionPane.showConfirmDialog(
                 this,
-               "Are you sure you want to discard your changes?",
-    "Discard Changes",
+                "Are you sure you want to discard your changes?",
+                "Discard Changes",
                 javax.swing.JOptionPane.YES_NO_OPTION,
                 javax.swing.JOptionPane.QUESTION_MESSAGE);
 
         if (choice == javax.swing.JOptionPane.YES_OPTION) {
-                   
+
             parent.showPanel(new reservationManagementPanel(parent));
         }
     }
-    
-    
+
+    // ignores this reservation itself, so it never conflicts with its own dates
     private boolean checkRoomAvailable(int roomId, String checkIn, String checkOut) {
-    if (!reservationService.isRoomAvailable(roomId, checkIn, checkOut)) {
-        Toast.show(
-                this,
-                "Room " + roomId + " is not available on the chosen dates\n("
-                        + checkIn + " to " + checkOut + ").\nPlease pick other dates or another room.",
-                "Red");
-        return false;
+        if (!reservationService.isRoomAvailable(roomId, checkIn, checkOut, reservation.getReservationId())) {
+            Toast.show(
+                    this,
+                    "Room " + roomId + " is not available on the chosen dates\n("
+                    + checkIn + " to " + checkOut + ").\nPlease pick other dates or another room.",
+                    "Red");
+            return false;
+        }
+        return true;
     }
-    return true;
-}
-    
-    
-    
-    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -331,59 +395,47 @@ public class updateReservationPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void resetFormButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_resetFormButtonActionPerformed
-                    onDiscard();   // TODO add your handling code here:
+        onDiscard();   // TODO add your handling code here:
     }//GEN-LAST:event_resetFormButtonActionPerformed
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
 
         String error = validateForm();
         if (error != null) {
-            System.out.print(error);
+            Toast.show(this, error, "Red");
             return;
         }
-        // everything is valid, build the Reservation
 
-        //check in , check out date
-        String checkInDate = dateCheckIn.getDate().toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate().toString();
-        String checkOutDate = dateCheckOut.getDate().toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate().toString();
+        // everything is valid, build the updated Reservation
+        String checkInDate = toIso(dateCheckIn.getDate());
+        String checkOutDate = toIso(dateCheckOut.getDate());
 
         int reservationId = reservation.getReservationId();
-        String customerName = jTextField1.getText();
+        String customerName = jTextField1.getText().trim();
         Room selectedRoom = (Room) cmbRoom.getSelectedItem();
         int roomId = selectedRoom.getRoomId();
         String status = cmbStatus.getSelectedItem().toString();
         double price = calculateTotalPrice(selectedRoom.getPrice());
         lblTotalPrice.setText(String.format("₱%.2f", price));
-        
-        if (!checkRoomAvailable(roomId, checkInDate, checkOutDate)) return;
-       
-        Reservation updated = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
 
-        reservationService.updateReservation(updated);
-        
-        //update room status base on reservation status
-        String roomStatus = selectedRoom.getStatus();
-         
-        
-        
-        switch(status){
-            case "Confirmed":    roomService.updateStatus(roomId, "Reserved"); break;
-                case "Cancelled":    roomService.updateStatus(roomId, "Available"); break;
-                 case "Pending": if(roomStatus == "Reserved")  roomService.updateStatus(roomId, "Available"); break;
-        
+        // a cancelled reservation holds no room, so only check the other statuses
+        if (!"Cancelled".equalsIgnoreCase(status)
+                && !checkRoomAvailable(roomId, checkInDate, checkOutDate)) {
+            return;
         }
+
+        Reservation updated = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
+        reservationService.updateReservation(updated);
+
         Toast.show(this, "Reservation Updated!", "Green");
         parent.showPanel(new reservationManagementPanel(parent));
 
-        // TODO add your handling code here:
     }//GEN-LAST:event_saveButtonActionPerformed
 
     private void cmbRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbRoomActionPerformed
-        // TODO add your handling code here:
+        if (!loading) {
+            updatePrice();   // new room -> new price
+        }
     }//GEN-LAST:event_cmbRoomActionPerformed
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed

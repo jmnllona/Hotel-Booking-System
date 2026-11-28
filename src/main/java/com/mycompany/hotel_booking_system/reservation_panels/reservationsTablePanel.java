@@ -4,17 +4,17 @@
  */
 package com.mycompany.hotel_booking_system.reservation_panels;
 
-import com.mycompany.hotel_booking_system.MainFrame;
-import com.mycompany.hotel_booking_system.reservation_panels.updateReservationPanel;
-import com.mycompany.hotel_booking_system.models.Reservation;
-import com.mycompany.hotel_booking_system.models.Room;
-import com.mycompany.hotel_booking_system.Service.ReservationService;
-import com.mycompany.hotel_booking_system.Service.RoomService;
-import java.util.Objects;
-import java.util.stream.Collectors;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
 import javax.swing.table.DefaultTableModel;
+
+import com.mycompany.hotel_booking_system.MainFrame;
+import com.mycompany.hotel_booking_system.Service.ReservationService;
+import com.mycompany.hotel_booking_system.models.Reservation;
 
 /**
  *
@@ -23,9 +23,9 @@ import javax.swing.table.DefaultTableModel;
 public class reservationsTablePanel extends javax.swing.JPanel {
 
     private final ReservationService reservationService = new ReservationService("data/reservations.json");
-    private final RoomService roomService = new RoomService("data/rooms.json");
     private final MainFrame parent;
     private Reservation selectedReservation;
+    private String currentQuery = "";
 
     /**
      * Creates new form reservationsTablePanel
@@ -48,14 +48,8 @@ public class reservationsTablePanel extends javax.swing.JPanel {
 
         btnEdit.addActionListener(e -> onEdit());
         btnDelete.addActionListener(e -> onDelete());
-        checkInBtn.addActionListener(e -> confirmAction("Confirm Check-In",
-                "Check in reservation #" + selectedReservation.getReservationId()
-                + " for " + selectedReservation.getCustomerName() + "?",
-                () -> changeRoomStatus("Occupied")));
-        checkOutBtn.addActionListener(e -> confirmAction("Confirm Check-Out",
-                "Check out reservation #" + selectedReservation.getReservationId()
-                + " for " + selectedReservation.getCustomerName() + "?",
-                () -> changeRoomStatus("Available")));
+        checkInBtn.addActionListener(e -> onCheckIn());
+        checkOutBtn.addActionListener(e -> onCheckOut());
     }
 
     // ---------- row listener ----------
@@ -97,6 +91,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         updateCheckButtons();
     }
 
+    // ---------- confirm dialog ----------
     private void confirmAction(String title, String message, Runnable onYes) {
         int choice = javax.swing.JOptionPane.showConfirmDialog(
                 this,
@@ -110,25 +105,23 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         }
     }
 
+    private String selectedLabel() {
+        return "reservation #" + selectedReservation.getReservationId()
+                + " for " + selectedReservation.getCustomerName();
+    }
+
     // ---------- delete ----------
     private void onDelete() {
         if (selectedReservation == null) {
             return;
         }
-
-        int choice = javax.swing.JOptionPane.showConfirmDialog(
-                this,
-                "Delete reservation #" + selectedReservation.getReservationId()
-                + " for " + selectedReservation.getCustomerName() + "?\nThis cannot be undone.",
-                "Confirm Delete",
-                javax.swing.JOptionPane.YES_NO_OPTION,
-                javax.swing.JOptionPane.WARNING_MESSAGE);
-
-        if (choice == javax.swing.JOptionPane.YES_OPTION) {
-            reservationService.deleteReservation(selectedReservation.getReservationId());
-            clearSelection();
-            refreshTable();
-        }
+        confirmAction("Confirm Delete",
+                "Delete " + selectedLabel() + "?\nThis cannot be undone.",
+                () -> {
+                    reservationService.deleteReservation(selectedReservation.getReservationId());
+                    clearSelection();
+                    refreshTable();
+                });
     }
 
     // ---------- edit ----------
@@ -136,16 +129,90 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         if (selectedReservation == null) {
             return;
         }
-        parent.showPanel(new updateReservationPanel(parent, selectedReservation));;
+        parent.showPanel(new updateReservationPanel(parent, selectedReservation));
     }
 
-    // ---------- reload table ----------
-// reload from the service, keeping the current search applied
+    // ---------- check in / check out ----------
+    private void onCheckIn() {
+        if (selectedReservation == null) {
+            return;
+        }
+        confirmAction("Confirm Check-In",
+                "Check in " + selectedLabel() + "?",
+                () -> changeReservationStatus("Checked-In"));
+    }
+
+    private void onCheckOut() {
+        if (selectedReservation == null) {
+            return;
+        }
+        confirmAction("Confirm Check-Out",
+                "Check out " + selectedLabel() + "?",
+                () -> changeReservationStatus("Completed"));
+    }
+
+    // the room is never touched: only the reservation status changes
+    private void changeReservationStatus(String newStatus) {
+        if (selectedReservation == null) {
+            return;
+        }
+        selectedReservation.setStatus(newStatus);
+        reservationService.updateReservation(selectedReservation);   // use your service's update/save method
+        clearSelection();
+        refreshTable();
+    }
+
+    // Check-In: Confirmed and the check-in date has arrived
+    // Check-Out: guest is Checked-In
+    private void updateCheckButtons() {
+        boolean showIn = false;
+        boolean showOut = false;
+
+        if (selectedReservation != null) {
+            String status = selectedReservation.getStatus();
+            LocalDate checkIn = LocalDate.parse(selectedReservation.getCheckIn());
+
+            showIn = "Confirmed".equalsIgnoreCase(status) && !checkIn.isAfter(LocalDate.now());
+            showOut = "Checked-In".equalsIgnoreCase(status);
+        }
+
+        checkInBtn.setVisible(showIn);
+        checkOutBtn.setVisible(showOut);
+    }
+
+    // ---------- search + table ----------
+    // called by the search bar
+    public void search(String query) {
+        currentQuery = (query == null) ? "" : query.trim().toLowerCase();
+        clearSelection();
+        refreshTable();
+    }
+
+    private List<Reservation> filter(List<Reservation> list, String q) {
+        if (q.isEmpty()) {
+            return list;
+        }
+        return list.stream()
+                .filter(r -> matches(r, q))
+                .collect(Collectors.toList());
+    }
+
+    // matches reservation ID or customer name
+    private boolean matches(Reservation r, String q) {
+        return has(String.valueOf(r.getReservationId()), q)
+                || has(r.getCustomerName(), q);
+    }
+
+    private boolean has(String value, String q) {
+        return Objects.toString(value, "").toLowerCase().contains(q);
+    }
+
+    // reload from the service, keeping the current search applied
     public void refreshTable() {
         loadTable(filter(reservationService.getAllReservations(), currentQuery));
     }
 
-// fills the table with whatever list you pass in
+    // fills the table with whatever list you pass in
     private void loadTable(List<Reservation> reservations) {
         DefaultTableModel model = (DefaultTableModel) reservationTable.getModel();
         model.setRowCount(0);
@@ -162,86 +229,13 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         }
     }
 
-    // ---------- check in / check out ----------
-    private void onCheckIn() {
-        changeRoomStatus("Occupied");
-    }
-
-    private void onCheckOut() {
-        changeRoomStatus("Available");
-    }
-
-// Shared logic: the reservation stays Confirmed, only the room changes
-    private void changeRoomStatus(String newStatus) {
-        if (selectedReservation == null) {
-            return;
-        }
-
-        boolean found = roomService.updateStatus(selectedReservation.getRoomId(), newStatus);
-        if (!found) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Room not found.");
-            return;
-        }
-
-        refreshTable();
-    }
-
-// Show Check In / Check Out only when they apply
-    private void updateCheckButtons() {
-        boolean showIn = false;
-        boolean showOut = false;
-
-        if (selectedReservation != null
-                && "Confirmed".equals(selectedReservation.getStatus())) {
-
-            Optional<Room> found = roomService.findById(selectedReservation.getRoomId());
-            if (found.isPresent()) {
-                String roomStatus = found.get().getStatus();
-                showIn = "Reserved".equals(roomStatus);   // confirmed + reserved -> Check In
-                showOut = "Occupied".equals(roomStatus);  // confirmed + occupied -> Check Out
-            }
-        }
-
-        checkInBtn.setVisible(showIn);
-        checkOutBtn.setVisible(showOut);
-    }
-
-    private String currentQuery = "";
-
-// called by the search bar
-    public void search(String query) {
-        currentQuery = (query == null) ? "" : query.trim().toLowerCase();
-        clearSelection();
-        refreshTable();
-    }
-
-    private List<Reservation> filter(List<Reservation> list, String q) {
-        if (q.isEmpty()) {
-            return list;
-        }
-        return list.stream()
-                .filter(r -> matches(r, q))
-                .collect(Collectors.toList());
-    }
-
-// matches reservation ID, customer name, room ID, status, or either date
-    private boolean matches(Reservation r, String q) {
-        return has(String.valueOf(r.getReservationId()), q)
-                || has(r.getCustomerName(), q);
-
-    }
-
-    private boolean has(String value, String q) {
-        return Objects.toString(value, "").toLowerCase().contains(q);
-    }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
      * regenerated by the Form Editor.
      */
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">                          
     private void initComponents() {
 
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -354,33 +348,33 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 391, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
-    }// </editor-fold>//GEN-END:initComponents
+    }// </editor-fold>                        
 
-    private void handleFocus(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_handleFocus
+    private void handleFocus(java.awt.event.FocusEvent evt) {                             
         // TODO add your handling code here:
 
-    }//GEN-LAST:event_handleFocus
+    }                            
 
-    private void handleKeypress(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_handleKeypress
+    private void handleKeypress(java.awt.event.KeyEvent evt) {                                
         // TODO add your handling code here:
 
 
-    }//GEN-LAST:event_handleKeypress
+    }                               
 
-    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {                                        
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnEditActionPerformed
+    }                                       
 
-    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {                                          
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnDeleteActionPerformed
+    }                                         
 
-    private void checkInBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_checkInBtnActionPerformed
+    private void checkInBtnActionPerformed(java.awt.event.ActionEvent evt) {                                           
         // TODO add your handling code here:
-    }//GEN-LAST:event_checkInBtnActionPerformed
+    }                                          
 
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // Variables declaration - do not modify                     
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnEdit;
     private javax.swing.JButton checkInBtn;
@@ -390,5 +384,5 @@ public class reservationsTablePanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblSelected;
     private javax.swing.JTable reservationTable;
     private javax.swing.JPanel selectionBar;
-    // End of variables declaration//GEN-END:variables
+    // End of variables declaration                   
 }

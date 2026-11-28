@@ -4,16 +4,17 @@
  */
 package com.mycompany.hotel_booking_system.reservation_panels;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
+
 import com.mycompany.hotel_booking_system.MainFrame;
-import com.mycompany.hotel_booking_system.models.Room;
+import com.mycompany.hotel_booking_system.Service.ReservationService;
 import com.mycompany.hotel_booking_system.Service.RoomService;
 import com.mycompany.hotel_booking_system.models.Reservation;
-import com.mycompany.hotel_booking_system.Service.ReservationService;
+import com.mycompany.hotel_booking_system.models.Room;
 import com.mycompany.hotel_booking_system.utils.Toast;
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.time.ZoneId;
-import java.util.Date;
 
 /**
  *
@@ -74,7 +75,7 @@ private double calculateTotalPrice(double roomPrice) {
             return "Enter the customer's name.";
         }
         if (cmbRoom.getSelectedItem() == null) {
-            return "Please select a room.";
+         return "Pick your dates first, then select a room.";
         }
         if (dateCheckIn.getDate() == null || dateCheckOut.getDate() == null) {
             return "Pick both dates.";
@@ -85,25 +86,62 @@ private double calculateTotalPrice(double roomPrice) {
         return null;   // no errors
     }
 
-    public reservationFormPanel(MainFrame parent) {
-        initComponents();
-        
-        this.parent = parent;
+ public reservationFormPanel(MainFrame parent) {
+    initComponents();
+    this.parent = parent;
 
-        cmbStatus.removeAllItems();
-        cmbStatus.addItem("Pending");
-        cmbStatus.addItem("Confirmed");
+    cmbStatus.removeAllItems();
+    cmbStatus.addItem("Pending");
+    cmbStatus.addItem("Confirmed");
 
-      loadAvailableRooms();
-    }
+   
+    dateCheckIn.addPropertyChangeListener("date", e -> loadAvailableRooms());
+    dateCheckOut.addPropertyChangeListener("date", e -> loadAvailableRooms());
+
+    loadAvailableRooms();
+}
     
-    
+
+private String toIso(Date d) {
+    return d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().toString();
+}
 
 
 private void loadAvailableRooms() {
+    Room previous = (Room) cmbRoom.getSelectedItem();
     cmbRoom.removeAllItems();
-    for (Room r : roomService.getAvailableRooms()) {
-        cmbRoom.addItem(r);
+
+    Date in = dateCheckIn.getDate();
+    Date out = dateCheckOut.getDate();
+
+    // no room list until both dates are valid
+    if (in == null || out == null || !out.after(in)) {
+        cmbRoom.setEnabled(false);
+        return;
+    }
+
+    String checkIn = toIso(in);
+    String checkOut = toIso(out);
+
+    for (Room r : roomService.getAvailableRooms()) {   // must skip Maintenance rooms
+        if (reservationService.isRoomAvailable(r.getRoomId(), checkIn, checkOut)) {
+            cmbRoom.addItem(r);
+        }
+    }
+    cmbRoom.setEnabled(cmbRoom.getItemCount() > 0);
+
+    // keep the previously chosen room if it's still free on the new dates
+    if (previous != null) {
+        for (int i = 0; i < cmbRoom.getItemCount(); i++) {
+            if (cmbRoom.getItemAt(i).getRoomId() == previous.getRoomId()) {
+                cmbRoom.setSelectedIndex(i);
+                break;
+            }
+        }
+    }
+
+    if (cmbRoom.getItemCount() == 0) {
+        Toast.show(this, "No rooms available for those dates.", "Red");
     }
 }
 
@@ -302,12 +340,8 @@ public void clearForm() {
 // everything is valid, build the Reservation
 
         //check in , check out date
-        String checkInDate = dateCheckIn.getDate().toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate().toString();
-        String checkOutDate = dateCheckOut.getDate().toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate().toString();
+       String checkInDate = toIso(dateCheckIn.getDate());
+String checkOutDate = toIso(dateCheckOut.getDate());
 
         int reservationId = reservationService.generateNextId();
         String customerName = jTextField1.getText();
@@ -323,9 +357,7 @@ public void clearForm() {
         Reservation newReservation = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
 
         reservationService.addReservation(newReservation);
-         switch(status){
-            case "Confirmed":    roomService.updateStatus(roomId, "Reserved"); break;    
-        }   
+   
         Toast.show(this, "New Reservation Created!" , "Green");
           
         parent.showPanel(new reservationManagementPanel(parent));

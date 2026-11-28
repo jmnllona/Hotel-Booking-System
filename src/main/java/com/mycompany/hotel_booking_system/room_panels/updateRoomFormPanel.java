@@ -35,8 +35,6 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
 
         cmbStatus.removeAllItems();
         cmbStatus.addItem("Available");
-        cmbStatus.addItem("Reserved");
-        cmbStatus.addItem("Occupied");
         cmbStatus.addItem("Maintenance");
 
         initializeRoom(this.room);

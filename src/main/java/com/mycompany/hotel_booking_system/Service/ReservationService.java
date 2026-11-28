@@ -10,11 +10,6 @@ package com.mycompany.hotel_booking_system.Service;
  */
 
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
-import com.mycompany.hotel_booking_system.models.Reservation;
-
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
@@ -26,6 +21,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+import com.mycompany.hotel_booking_system.models.Reservation;
 
 public class ReservationService {
 
@@ -168,21 +168,30 @@ public class ReservationService {
         }
         return removed;
     }
-    
-    
-    
-    
-    
-    
-    
-    
-      
+
+    // ---------- Availability ----------
+
+    /** Is the room free on these dates? (use when creating a reservation) */
     public boolean isRoomAvailable(int roomId, String checkIn, String checkOut) {
+        return isRoomAvailable(roomId, checkIn, checkOut, -1);
+    }
+
+    /**
+     * Is the room free on these dates?
+     * ignoreId = the reservation being edited, so it doesn't conflict with itself
+     * (use -1 when creating). Cancelled and Completed reservations don't block the room.
+     */
+    public boolean isRoomAvailable(int roomId, String checkIn, String checkOut, int ignoreId) {
         LocalDate newIn = LocalDate.parse(checkIn);
         LocalDate newOut = LocalDate.parse(checkOut);
 
         for (Reservation r : reservations) {
-            if (r.getRoomId() != roomId || r.getStatus().equalsIgnoreCase("Cancelled")) {
+            if (r.getReservationId() == ignoreId) {
+                continue;
+            }
+            if (r.getRoomId() != roomId
+                    || r.getStatus().equalsIgnoreCase("Cancelled")
+                    || r.getStatus().equalsIgnoreCase("Completed")) {
                 continue;
             }
             LocalDate existingIn = LocalDate.parse(r.getCheckIn());
@@ -195,21 +204,12 @@ public class ReservationService {
         }
         return true;
     }
-    
-    
 
+    // all reservations for one room
+    public List<Reservation> getReservationsByRoom(String roomId) {
+        return getAllReservations().stream()
+                .filter(r -> String.valueOf(r.getRoomId()).equals(String.valueOf(roomId)))
+                .collect(Collectors.toList());
+    }
 
-// all reservations for one room
-public List<Reservation> getReservationsByRoom(String roomId) {
-    return getAllReservations().stream()
-            .filter(r -> String.valueOf(r.getRoomId()).equals(String.valueOf(roomId)))
-            .collect(Collectors.toList());
 }
-
-
-
-
-
-    
-}
-

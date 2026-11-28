@@ -15,7 +15,7 @@
     "roomId": 103,
     "roomType": "Single",
     "price": 1500.0,
-    "status": "Reserved"
+    "status": "Available"
   },
   {
     "roomId": 104,
@@ -33,7 +33,7 @@
     "roomId": 201,
     "roomType": "Double",
     "price": 2500.0,
-    "status": "Occupied"
+    "status": "Available"
   },
   {
     "roomId": 202,
@@ -45,7 +45,7 @@
     "roomId": 203,
     "roomType": "Double",
     "price": 2500.0,
-    "status": "Reserved"
+    "status": "Available"
   },
   {
     "roomId": 204,
@@ -57,13 +57,13 @@
     "roomId": 205,
     "roomType": "Double",
     "price": 2500.0,
-    "status": "Reserved"
+    "status": "Available"
   },
   {
     "roomId": 301,
     "roomType": "Deluxe",
     "price": 3500.0,
-    "status": "Occupied"
+    "status": "Available"
   },
   {
     "roomId": 302,
@@ -75,7 +75,7 @@
     "roomId": 303,
     "roomType": "Deluxe",
     "price": 3500.0,
-    "status": "Reserved"
+    "status": "Available"
   },
   {
     "roomId": 304,
@@ -93,7 +93,7 @@
     "roomId": 401,
     "roomType": "Suite",
     "price": 5500.0,
-    "status": "Occupied"
+    "status": "Available"
   },
   {
     "roomId": 402,
@@ -105,7 +105,7 @@
     "roomId": 403,
     "roomType": "Suite",
     "price": 5500.0,
-    "status": "Occupied"
+    "status": "Available"
   },
   {
     "roomId": 404,
