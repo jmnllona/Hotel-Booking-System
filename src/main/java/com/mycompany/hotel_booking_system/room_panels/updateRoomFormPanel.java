@@ -35,9 +35,9 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
 
         cmbStatus.removeAllItems();
         cmbStatus.addItem("Available");
-        cmbStatus.addItem("Pending");
-        cmbStatus.addItem("Confirmed");
-        cmbStatus.addItem("Cancelled");
+        cmbStatus.addItem("Reserved");
+        cmbStatus.addItem("Occupied");
+        cmbStatus.addItem("Maintenance");
 
         initializeRoom(this.room);
     }
@@ -52,7 +52,7 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
         cmbStatus.setSelectedItem(room.getStatus());
 
         // price
-        jTextField1.setText(
+        priceField.setText(
                 String.format("%.2f", room.getPrice())
         );
 
@@ -72,6 +72,25 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
             parent.showPanel(new roomManagementPanel(parent));
         }
     }
+    
+    
+    
+      private String validateForm() {
+        if (priceField.getText().isBlank() ) {
+            return "Enter Price.";
+        }
+        
+           double price = Double.parseDouble( priceField.getText());
+       
+        
+           if (price < 500) {
+            return "Price must not go any lower than 500!";
+        }
+        
+        return null;   // no errors
+    }
+    
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -93,7 +112,7 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
         jLabel6 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         cmbType = new javax.swing.JComboBox<>();
-        jTextField1 = new javax.swing.JTextField();
+        priceField = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
@@ -122,7 +141,7 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
 
         cmbType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
+        priceField.addActionListener(this::priceFieldActionPerformed);
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel4.setText("₱");
@@ -158,7 +177,7 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
                                 .addComponent(IDlabel, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addComponent(cmbType, 0, 219, Short.MAX_VALUE)
-                                .addComponent(jTextField1))
+                                .addComponent(priceField))
                             .addGap(24, 24, 24))))
                 .addContainerGap(203, Short.MAX_VALUE))
         );
@@ -184,7 +203,7 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel8)
                     .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(priceField, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(35, 35, 35)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
@@ -203,11 +222,18 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
 
+           String error = validateForm();
+        if(error != null) {
+            Toast.show(this,error, "Red");
+            return;
+        }
+        
+        
         // everything is valid, build the Reservation
         int roomID = room.getRoomId();
         String type = cmbType.getSelectedItem().toString();
         String status = cmbStatus.getSelectedItem().toString();
-        double price = Double.parseDouble(jTextField1.getText());
+        double price = Double.parseDouble(priceField.getText());
 
         Room updated = new Room(roomID, type, price, status);
 
@@ -219,9 +245,9 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_saveButtonActionPerformed
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void priceFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_priceFieldActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+    }//GEN-LAST:event_priceFieldActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -235,7 +261,7 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JTextField priceField;
     private javax.swing.JButton resetFormButton;
     private javax.swing.JButton saveButton;
     // End of variables declaration//GEN-END:variables

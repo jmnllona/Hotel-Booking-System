@@ -5,12 +5,13 @@
 package com.mycompany.hotel_booking_system.room_panels;
 
 import com.mycompany.hotel_booking_system.MainFrame;
-import com.mycompany.hotel_booking_system.reservation_panels.updateReservationPanel;
 import com.mycompany.hotel_booking_system.models.Room;
 import com.mycompany.hotel_booking_system.Service.RoomService;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.table.DefaultTableModel;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -21,6 +22,7 @@ public class roomsTablePanel extends javax.swing.JPanel {
     private final RoomService roomService = new RoomService("data/rooms.json");
     private final MainFrame parent;
     private Room selectedRoom;
+       private String currentQuery = "";
 
     /**
      * Creates new form reservationsTablePanel
@@ -29,31 +31,13 @@ public class roomsTablePanel extends javax.swing.JPanel {
         initComponents();
 
         this.parent = parent;
-        List<Room> rooms = roomService.getAllRooms();
-        DefaultTableModel model = (DefaultTableModel) roomTable.getModel();
 
-        // Loop through reservations
-        for (Room r : rooms) {
-
-            model.addRow(new Object[]{
-                r.getRoomId(),
-                r.getRoomType(),
-                r.getPrice(),
-                r.getStatus(),
-             
-            });
-        }
-        
-        
-        
-        
-          initSelectionBar();
+        initSelectionBar();
         initRowListener();
         refreshTable();
     }
-    
-    
-     // ---------- selection bar ----------
+
+    // ---------- selection bar ----------
     private void initSelectionBar() {
         selectionBar.setVisible(false);
         btnEdit.addActionListener(e -> onEdit());
@@ -62,11 +46,13 @@ public class roomsTablePanel extends javax.swing.JPanel {
 
     // ---------- row listener ----------
     private void initRowListener() {
-        
+
         roomTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
 
         roomTable.getSelectionModel().addListSelectionListener(e -> {
-            if (e.getValueIsAdjusting()) return;
+            if (e.getValueIsAdjusting()) {
+                return;
+            }
 
             int viewRow = roomTable.getSelectedRow();
             if (viewRow == -1) {
@@ -77,8 +63,10 @@ public class roomsTablePanel extends javax.swing.JPanel {
             int modelRow = roomTable.convertRowIndexToModel(viewRow);
             int id = Integer.parseInt(roomTable.getModel().getValueAt(modelRow, 0).toString());
 
-           Optional<Room> sr = roomService.findById(id);
-            if (sr.isEmpty()) return;
+            Optional<Room> sr = roomService.findById(id);
+            if (sr.isEmpty()) {
+                return;
+            }
             selectedRoom = sr.get();
 
             lblSelected.setText("Selected: Reservation #" + selectedRoom.getRoomId()
@@ -95,12 +83,14 @@ public class roomsTablePanel extends javax.swing.JPanel {
 
     // ---------- delete ----------
     private void onDelete() {
-        if (selectedRoom== null) return;
+        if (selectedRoom == null) {
+            return;
+        }
 
         int choice = javax.swing.JOptionPane.showConfirmDialog(
                 this,
                 "Delete room #" + selectedRoom.getRoomId()
-                         + "?\nThis cannot be undone.",
+                + "?\nThis cannot be undone.",
                 "Confirm Delete",
                 javax.swing.JOptionPane.YES_NO_OPTION,
                 javax.swing.JOptionPane.WARNING_MESSAGE);
@@ -114,34 +104,59 @@ public class roomsTablePanel extends javax.swing.JPanel {
 
     // ---------- edit ----------
     private void onEdit() {
-        if (selectedRoom== null) return;
-        parent.showPanel(new updateRoomFormPanel(parent ,selectedRoom)); ;
+        if (selectedRoom == null) {
+            return;
+        }
+        parent.showPanel(new updateRoomFormPanel(parent, selectedRoom));;
     }
 
-    // ---------- reload table ----------
-    public void refreshTable() {
-        
-           List<Room> rooms = roomService.getAllRooms();
-        DefaultTableModel model = (DefaultTableModel) roomTable.getModel();
+ 
 
+// called by the search bar
+    public void search(String query) {
+        currentQuery = (query == null) ? "" : query.trim().toLowerCase();
+        clearSelection();
+        refreshTable();
+    }
+
+    private List<Room> filter(List<Room> list, String q) {
+        if (q.isEmpty()) {
+            return list;
+        }
+        return list.stream()
+                .filter(r -> matches(r, q))
+                .collect(Collectors.toList());
+    }
+
+// matches room ID, type, price, or status
+    private boolean matches(Room r, String q) {
+        return has(String.valueOf(r.getRoomId()), q)
+                || has(r.getRoomType(), q)
+                || has(r.getStatus(), q);
+    }
+
+    private boolean has(String value, String q) {
+        return Objects.toString(value, "").toLowerCase().contains(q);
+    }
+
+// reload from the service, keeping the current search applied
+    public void refreshTable() {
+        loadTable(filter(roomService.getAllRooms(), currentQuery));
+    }
+
+// fills the table with whatever list you pass in
+    private void loadTable(List<Room> rooms) {
+        DefaultTableModel model = (DefaultTableModel) roomTable.getModel();
         model.setRowCount(0);
         for (Room r : rooms) {
-
             model.addRow(new Object[]{
-                 r.getRoomId(),
+                r.getRoomId(),
                 r.getRoomType(),
-                r.getPrice(),         
+                r.getPrice(),
                 r.getStatus()
             });
         }
-        
-
-}
-    
-    
-    
-    
-    
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -256,7 +271,7 @@ public class roomsTablePanel extends javax.swing.JPanel {
     private void handleKeypress(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_handleKeypress
         // TODO add your handling code here:
 
-    
+
     }//GEN-LAST:event_handleKeypress
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed

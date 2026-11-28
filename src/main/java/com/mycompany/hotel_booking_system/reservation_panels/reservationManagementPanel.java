@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package com.mycompany.hotel_booking_system.reservation_panels;
+
 import com.mycompany.hotel_booking_system.MainFrame;
 import com.mycompany.hotel_booking_system.reservation_panels.reservationFormPanel;
 import com.mycompany.hotel_booking_system.models.Reservation;
@@ -16,31 +17,57 @@ import java.util.Optional;
  */
 public class reservationManagementPanel extends javax.swing.JPanel {
 
-    
     private MainFrame parent;
-    
+    private reservationsTablePanel tablePanel;
+    private javax.swing.Timer searchTimer;
+
     /**
      * Creates new form reservationManagementPanel
      */
     public reservationManagementPanel(MainFrame parent) {
-        
+
         initComponents();
         this.parent = parent;
-        
+
         contentPanel.setLayout(new BorderLayout());
-        showPanel(new reservationsTablePanel(parent));
-      
+        tablePanel = new reservationsTablePanel(parent);
+        showPanel(tablePanel);
+        initSearch();
+        searchIcon.setText("🔍");
+        searchIcon.setFont(new java.awt.Font("Segoe UI Emoji", java.awt.Font.PLAIN, 16));
 
     }
-    
-    
-    public void showPanel(javax.swing.JPanel panel){
-        
-    contentPanel.removeAll();
-    contentPanel.setLayout(new java.awt.BorderLayout());
-    contentPanel.add(panel, java.awt.BorderLayout.CENTER);
-    contentPanel.revalidate();
-    contentPanel.repaint();
+
+    public void showPanel(javax.swing.JPanel panel) {
+
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+        contentPanel.add(panel, java.awt.BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void initSearch() {
+        // fires 300 ms after the user stops typing
+        searchTimer = new javax.swing.Timer(300, e -> tablePanel.search(searchField.getText()));
+        searchTimer.setRepeats(false);
+
+        searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                searchTimer.restart();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                searchTimer.restart();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                searchTimer.restart();
+            }
+        });
     }
 
     /**
@@ -55,6 +82,8 @@ public class reservationManagementPanel extends javax.swing.JPanel {
         createReservationButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
+        searchField = new javax.swing.JTextField();
+        searchIcon = new javax.swing.JLabel();
 
         createReservationButton.setBackground(new java.awt.Color(204, 204, 255));
         createReservationButton.setText("+ New Reservation");
@@ -68,11 +97,15 @@ public class reservationManagementPanel extends javax.swing.JPanel {
         );
         contentPanelLayout.setVerticalGroup(
             contentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 374, Short.MAX_VALUE)
+            .addGap(0, 348, Short.MAX_VALUE)
         );
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setText("Reservation Management");
+
+        searchField.addActionListener(this::searchFieldActionPerformed);
+
+        searchIcon.setText("0");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -80,8 +113,12 @@ public class reservationManagementPanel extends javax.swing.JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 270, Short.MAX_VALUE)
-                .addComponent(createReservationButton, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 78, Short.MAX_VALUE)
+                .addComponent(searchIcon)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(searchField, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(46, 46, 46)
+                .addComponent(createReservationButton, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE))
             .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
@@ -90,26 +127,31 @@ public class reservationManagementPanel extends javax.swing.JPanel {
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
-                    .addComponent(createReservationButton))
-                .addGap(18, 18, 18)
-                .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(createReservationButton)
+                    .addComponent(searchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(searchIcon))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 46, Short.MAX_VALUE)
+                .addComponent(contentPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
-     
-    
-    
-    
+
     private void createReservationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createReservationButtonActionPerformed
-       
+
         parent.showPanel(new reservationFormPanel(parent));
-          // TODO add your handling code here:
+        // TODO add your handling code here:
     }//GEN-LAST:event_createReservationButtonActionPerformed
+
+    private void searchFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchFieldActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_searchFieldActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel contentPanel;
     private javax.swing.JButton createReservationButton;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JTextField searchField;
+    private javax.swing.JLabel searchIcon;
     // End of variables declaration//GEN-END:variables
 }

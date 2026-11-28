@@ -352,7 +352,16 @@ public class updateReservationPanel extends javax.swing.JPanel {
         Reservation updated = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
 
         reservationService.updateReservation(updated);
-        roomService.updateStatus(roomId, status);
+        
+        //update room status base on reservation status
+        switch(status){
+        
+        
+            case "Confirmed":    roomService.updateStatus(roomId, "Reserved"); break;
+                case "Cancelled":    roomService.updateStatus(roomId, "Available"); break;
+                           case "C":    roomService.updateStatus(roomId, "Available"); break;
+        
+        }
         Toast.show(this, "Reservation Updated!", "Green");
         parent.showPanel(new reservationManagementPanel(parent));
 

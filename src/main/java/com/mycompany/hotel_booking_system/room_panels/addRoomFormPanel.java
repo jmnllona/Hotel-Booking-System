@@ -57,10 +57,12 @@ public class addRoomFormPanel extends javax.swing.JPanel {
     
     
     private String validateForm() {
-          double price = Double.parseDouble( priceField.getText());
+       
         if (priceField.getText().isBlank() ) {
             return "Enter Price.";
         }
+        
+           double price = Double.parseDouble( priceField.getText());
         
            if (price < 500) {
             return "Price must not go any lower than 500!";

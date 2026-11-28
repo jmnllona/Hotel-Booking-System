@@ -77,7 +77,7 @@ public class Toast {
         start.start();
 
         // Hide after 2.5 seconds
-        Timer timer = new Timer(10500, e -> toast.dispose());
+        Timer timer = new Timer(2500, e -> toast.dispose());
 
         timer.setRepeats(false);
         timer.start();

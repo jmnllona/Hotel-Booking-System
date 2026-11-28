@@ -1,101 +1,182 @@
 [
   {
+    "reservationId": 1,
+    "customerName": "Maria Santos",
+    "roomId": "102",
+    "checkIn": "2026-11-26",
+    "checkOut": "2026-11-30",
+    "totalPrice": 6000.0,
+    "status": "Confirmed"
+  },
+  {
+    "reservationId": 2,
+    "customerName": "Juan Dela Cruz",
+    "roomId": "201",
+    "checkIn": "2026-11-27",
+    "checkOut": "2026-11-29",
+    "totalPrice": 5000.0,
+    "status": "Confirmed"
+  },
+  {
     "reservationId": 3,
-    "customerName": "e.g. Gehlee",
-    "roomId": 404,
-    "checkIn": "2026-11-24",
-    "checkOut": "2026-11-25",
-    "totalPrice": 5500.0,
-    "status": "Pending"
+    "customerName": "Ana Reyes",
+    "roomId": "301",
+    "checkIn": "2026-11-25",
+    "checkOut": "2026-11-30",
+    "totalPrice": 17500.0,
+    "status": "Confirmed"
+  },
+  {
+    "reservationId": 4,
+    "customerName": "Carlo Mendoza",
+    "roomId": "401",
+    "checkIn": "2026-11-28",
+    "checkOut": "2026-12-01",
+    "totalPrice": 16500.0,
+    "status": "Confirmed"
+  },
+  {
+    "reservationId": 5,
+    "customerName": "Liza Garcia",
+    "roomId": "103",
+    "checkIn": "2026-12-02",
+    "checkOut": "2026-12-04",
+    "totalPrice": 3000.0,
+    "status": "Confirmed"
+  },
+  {
+    "reservationId": 6,
+    "customerName": "Mark Villanueva",
+    "roomId": "203",
+    "checkIn": "2026-12-05",
+    "checkOut": "2026-12-07",
+    "totalPrice": 5000.0,
+    "status": "Confirmed"
+  },
+  {
+    "reservationId": 7,
+    "customerName": "Grace Ramos",
+    "roomId": "303",
+    "checkIn": "2026-12-10",
+    "checkOut": "2026-12-13",
+    "totalPrice": 10500.0,
+    "status": "Confirmed"
   },
   {
     "reservationId": 8,
-    "customerName": "ddee",
-    "roomId": 101,
-    "checkIn": "2026-11-21",
-    "checkOut": "2026-11-23",
+    "customerName": "Paolo Bautista",
+    "roomId": "403",
+    "checkIn": "2026-12-15",
+    "checkOut": "2026-12-18",
+    "totalPrice": 16500.0,
+    "status": "Confirmed"
+  },
+  {
+    "reservationId": 9,
+    "customerName": "Jenny Cruz",
+    "roomId": "101",
+    "checkIn": "2026-12-01",
+    "checkOut": "2026-12-03",
     "totalPrice": 3000.0,
     "status": "Pending"
   },
   {
-    "reservationId": 9,
-    "customerName": "e.g. Gehlee",
-    "roomId": 301,
-    "checkIn": "2026-11-05",
-    "checkOut": "2026-11-18",
-    "totalPrice": 45500.0,
+    "reservationId": 10,
+    "customerName": "Rico Aquino",
+    "roomId": "104",
+    "checkIn": "2026-12-04",
+    "checkOut": "2026-12-05",
+    "totalPrice": 1500.0,
     "status": "Pending"
   },
   {
-    "reservationId": 10,
-    "customerName": "e.g. Gehlee",
-    "roomId": 105,
-    "checkIn": "2026-11-05",
-    "checkOut": "2026-11-20",
-    "totalPrice": 22500.0,
-    "status": "Cancelled"
-  },
-  {
     "reservationId": 11,
-    "customerName": "e.g. Gehlee",
-    "roomId": 101,
-    "checkIn": "2026-11-26",
-    "checkOut": "2026-11-27",
-    "totalPrice": 1500.0,
+    "customerName": "Bea Navarro",
+    "roomId": "202",
+    "checkIn": "2026-12-06",
+    "checkOut": "2026-12-09",
+    "totalPrice": 7500.0,
     "status": "Pending"
   },
   {
     "reservationId": 12,
-    "customerName": "dd",
-    "roomId": 303,
-    "checkIn": "2026-11-26",
-    "checkOut": "2026-11-27",
-    "totalPrice": 3500.0,
+    "customerName": "Leo Fernandez",
+    "roomId": "302",
+    "checkIn": "2026-12-08",
+    "checkOut": "2026-12-10",
+    "totalPrice": 7000.0,
     "status": "Pending"
   },
   {
     "reservationId": 13,
-    "customerName": "e.g. Gehlee",
-    "roomId": 103,
-    "checkIn": "2026-11-28",
-    "checkOut": "2026-11-29",
-    "totalPrice": 1500.0,
+    "customerName": "Sofia Lim",
+    "roomId": "402",
+    "checkIn": "2026-12-12",
+    "checkOut": "2026-12-14",
+    "totalPrice": 11000.0,
     "status": "Pending"
   },
   {
     "reservationId": 14,
-    "customerName": "e.g. Gehlee",
-    "roomId": 405,
-    "checkIn": "2026-11-25",
-    "checkOut": "2026-11-25",
-    "totalPrice": 0.0,
+    "customerName": "Miguel Torres",
+    "roomId": "204",
+    "checkIn": "2026-12-20",
+    "checkOut": "2026-12-23",
+    "totalPrice": 7500.0,
     "status": "Pending"
   },
   {
     "reservationId": 15,
-    "customerName": "e.g. Gehlee",
-    "roomId": 104,
-    "checkIn": "2026-11-27",
-    "checkOut": "2026-11-27",
-    "totalPrice": 0.0,
-    "status": "Pending"
+    "customerName": "Daniel Castro",
+    "roomId": "105",
+    "checkIn": "2026-11-10",
+    "checkOut": "2026-11-12",
+    "totalPrice": 3000.0,
+    "status": "Cancelled"
   },
   {
     "reservationId": 16,
-    "customerName": "e.g. Gehlee",
-    "roomId": 201,
-    "checkIn": "2026-11-27",
-    "checkOut": "2026-11-28",
-    "totalPrice": 2500.0,
-    "status": "Pending"
+    "customerName": "Hannah Diaz",
+    "roomId": "202",
+    "checkIn": "2026-11-15",
+    "checkOut": "2026-11-18",
+    "totalPrice": 7500.0,
+    "status": "Cancelled"
   },
   {
     "reservationId": 17,
-    "customerName": "e.g. Gehlee",
-    "roomId": 407,
-    "checkIn": "2026-11-06",
-    "checkOut": "2026-11-10",
-    "totalPrice": 8000.0,
+    "customerName": "Kevin Ortega",
+    "roomId": "304",
+    "checkIn": "2026-11-20",
+    "checkOut": "2026-11-22",
+    "totalPrice": 7000.0,
+    "status": "Cancelled"
+  },
+  {
+    "reservationId": 18,
+    "customerName": "Chloe Pascual",
+    "roomId": "404",
+    "checkIn": "2026-12-24",
+    "checkOut": "2026-12-27",
+    "totalPrice": 16500.0,
+    "status": "Cancelled"
+  },
+  {
+    "reservationId": 19,
+    "customerName": "Ethan Morales",
+    "roomId": "305",
+    "checkIn": "2026-12-18",
+    "checkOut": "2026-12-20",
+    "totalPrice": 7000.0,
     "status": "Pending"
+  },
+  {
+    "reservationId": 20,
+    "customerName": "Isabel Gomez",
+    "roomId": "205",
+    "checkIn": "2026-12-22",
+    "checkOut": "2026-12-25",
+    "totalPrice": 7500.0,
+    "status": "Confirmed"
   }
 ]

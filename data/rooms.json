@@ -3,55 +3,55 @@
     "roomId": 101,
     "roomType": "Single",
     "price": 1500.0,
-    "status": "Pending"
+    "status": "Available"
   },
   {
     "roomId": 102,
     "roomType": "Single",
     "price": 1500.0,
-    "status": "Occupied"
+    "status": "Available"
   },
   {
     "roomId": 103,
     "roomType": "Single",
     "price": 1500.0,
-    "status": "Pending"
+    "status": "Reserved"
   },
   {
     "roomId": 104,
     "roomType": "Single",
     "price": 1500.0,
-    "status": "Pending"
+    "status": "Available"
   },
   {
     "roomId": 105,
     "roomType": "Single",
     "price": 1500.0,
-    "status": "Cancelled"
+    "status": "Maintenance"
   },
   {
     "roomId": 201,
     "roomType": "Double",
     "price": 2500.0,
-    "status": "Pending"
+    "status": "Occupied"
   },
   {
     "roomId": 202,
     "roomType": "Double",
     "price": 2500.0,
-    "status": "Occupied"
+    "status": "Available"
   },
   {
     "roomId": 203,
     "roomType": "Double",
     "price": 2500.0,
-    "status": "Pending"
+    "status": "Reserved"
   },
   {
     "roomId": 204,
-    "roomType": "Pending",
-    "price": 2501.0,
-    "status": "Single"
+    "roomType": "Double",
+    "price": 2500.0,
+    "status": "Available"
   },
   {
     "roomId": 205,
@@ -63,19 +63,19 @@
     "roomId": 301,
     "roomType": "Deluxe",
     "price": 3500.0,
-    "status": "Pending"
+    "status": "Occupied"
   },
   {
     "roomId": 302,
     "roomType": "Deluxe",
     "price": 3500.0,
-    "status": "Occupied"
+    "status": "Available"
   },
   {
     "roomId": 303,
     "roomType": "Deluxe",
     "price": 3500.0,
-    "status": "Pending"
+    "status": "Reserved"
   },
   {
     "roomId": 304,
@@ -87,48 +87,36 @@
     "roomId": 305,
     "roomType": "Deluxe",
     "price": 3500.0,
-    "status": "Maintenance"
+    "status": "Available"
   },
   {
     "roomId": 401,
     "roomType": "Suite",
     "price": 5500.0,
-    "status": "Pending"
+    "status": "Occupied"
   },
   {
     "roomId": 402,
     "roomType": "Suite",
     "price": 5500.0,
-    "status": "Occupied"
+    "status": "Available"
   },
   {
     "roomId": 403,
     "roomType": "Suite",
     "price": 5500.0,
-    "status": "Reserved"
+    "status": "Occupied"
   },
   {
     "roomId": 404,
     "roomType": "Suite",
     "price": 5500.0,
-    "status": "Pending"
+    "status": "Available"
   },
   {
     "roomId": 405,
     "roomType": "Suite",
-    "price": 8000.0,
-    "status": "Pending"
-  },
-  {
-    "roomId": 406,
-    "roomType": "Single",
-    "price": 1000.0,
-    "status": "Pending"
-  },
-  {
-    "roomId": 407,
-    "roomType": "Suite",
-    "price": 2000.0,
-    "status": "Pending"
+    "price": 5500.0,
+    "status": "Maintenance"
   }
 ]

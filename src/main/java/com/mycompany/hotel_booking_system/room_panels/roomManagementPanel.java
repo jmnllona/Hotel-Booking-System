@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package com.mycompany.hotel_booking_system.room_panels;
+
 import com.mycompany.hotel_booking_system.MainFrame;
 import com.mycompany.hotel_booking_system.models.Room;
 import com.mycompany.hotel_booking_system.utils.Toast;
@@ -17,30 +18,57 @@ import java.awt.BorderLayout;
  */
 public class roomManagementPanel extends javax.swing.JPanel {
 
-   public MainFrame parent;
-    
-    
+    public MainFrame parent;
+    private final roomsTablePanel tablePanel;
+    private javax.swing.Timer searchTimer;
+
     /**
      * Creates new form roomManagement
      */
     public roomManagementPanel(MainFrame parent) {
         initComponents();
-       this.parent = parent;
-        
+        this.parent = parent;
+
         contentPanel.setLayout(new BorderLayout());
-        showPanel(new roomsTablePanel(parent));
-      
+        tablePanel = new roomsTablePanel(parent);
+        showPanel(tablePanel);
+        initSearch();
+
+        searchIcon.setText("🔍");
+        searchIcon.setFont(new java.awt.Font("Segoe UI Emoji", java.awt.Font.PLAIN, 16));
 
     }
-    
-    
-    public void showPanel(javax.swing.JPanel panel){
-        
-    contentPanel.removeAll();
-    contentPanel.setLayout(new java.awt.BorderLayout());
-    contentPanel.add(panel, java.awt.BorderLayout.CENTER);
-    contentPanel.revalidate();
-    contentPanel.repaint();
+
+    public void showPanel(javax.swing.JPanel panel) {
+
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+        contentPanel.add(panel, java.awt.BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void initSearch() {
+        // fires 300 ms after the user stops typing
+        searchTimer = new javax.swing.Timer(300, e -> tablePanel.search(searchField.getText()));
+        searchTimer.setRepeats(false);
+
+        searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                searchTimer.restart();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                searchTimer.restart();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                searchTimer.restart();
+            }
+        });
     }
 
     /**
@@ -55,6 +83,8 @@ public class roomManagementPanel extends javax.swing.JPanel {
         createRoomButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
+        searchField = new javax.swing.JTextField();
+        searchIcon = new javax.swing.JLabel();
 
         createRoomButton.setBackground(new java.awt.Color(204, 204, 255));
         createRoomButton.setText("+ New Room");
@@ -74,14 +104,20 @@ public class roomManagementPanel extends javax.swing.JPanel {
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setText("Room Management");
 
+        searchIcon.setText("0");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 371, Short.MAX_VALUE)
-                .addComponent(createRoomButton, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(156, 156, 156)
+                .addComponent(searchIcon)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(searchField, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 70, Short.MAX_VALUE)
+                .addComponent(createRoomButton, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE))
             .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
@@ -90,7 +126,9 @@ public class roomManagementPanel extends javax.swing.JPanel {
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
-                    .addComponent(createRoomButton))
+                    .addComponent(createRoomButton)
+                    .addComponent(searchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(searchIcon))
                 .addGap(18, 18, 18)
                 .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -107,5 +145,7 @@ public class roomManagementPanel extends javax.swing.JPanel {
     private javax.swing.JPanel contentPanel;
     private javax.swing.JButton createRoomButton;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JTextField searchField;
+    private javax.swing.JLabel searchIcon;
     // End of variables declaration//GEN-END:variables
 }

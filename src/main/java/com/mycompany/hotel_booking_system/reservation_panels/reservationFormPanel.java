@@ -183,8 +183,6 @@ public void clearForm() {
 
         jLabel2.setText("Customer's name:");
 
-        jTextField1.setText("e.g. Gehlee");
-
         jLabel3.setText("Room:");
 
         cmbRoom.addActionListener(this::cmbRoomActionPerformed);

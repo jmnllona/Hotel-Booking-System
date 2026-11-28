@@ -7,7 +7,11 @@ package com.mycompany.hotel_booking_system.reservation_panels;
 import com.mycompany.hotel_booking_system.MainFrame;
 import com.mycompany.hotel_booking_system.reservation_panels.updateReservationPanel;
 import com.mycompany.hotel_booking_system.models.Reservation;
+import com.mycompany.hotel_booking_system.models.Room;
 import com.mycompany.hotel_booking_system.Service.ReservationService;
+import com.mycompany.hotel_booking_system.Service.RoomService;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.table.DefaultTableModel;
@@ -19,6 +23,7 @@ import javax.swing.table.DefaultTableModel;
 public class reservationsTablePanel extends javax.swing.JPanel {
 
     private final ReservationService reservationService = new ReservationService("data/reservations.json");
+    private final RoomService roomService = new RoomService("data/rooms.json");
     private final MainFrame parent;
     private Reservation selectedReservation;
 
@@ -29,23 +34,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         initComponents();
 
         this.parent = parent;
-        List<Reservation> reservations = reservationService.getAllReservations();
-        DefaultTableModel model = (DefaultTableModel) reservationTable.getModel();
-
-        // Loop through reservations
-        for (Reservation r : reservations) {
-
-            model.addRow(new Object[]{
-                r.getReservationId(),
-                r.getCustomerName(),
-                r.getRoomId(),
-                r.getCheckIn(),
-                r.getCheckOut(),
-                r.getTotalPrice(),
-                r.getStatus()
-            });
-        }
-        
         
         
         
@@ -57,9 +45,14 @@ public class reservationsTablePanel extends javax.swing.JPanel {
     
      // ---------- selection bar ----------
     private void initSelectionBar() {
-        selectionBar.setVisible(false);
-        btnEdit.addActionListener(e -> onEdit());
-        btnDelete.addActionListener(e -> onDelete());
+          selectionBar.setVisible(false);
+    checkInBtn.setVisible(false);
+    checkOutBtn.setVisible(false);
+
+    btnEdit.addActionListener(e -> onEdit());
+    btnDelete.addActionListener(e -> onDelete());
+    checkInBtn.addActionListener(e -> onCheckIn());
+    checkOutBtn.addActionListener(e -> onCheckOut());
     }
 
     // ---------- row listener ----------
@@ -86,6 +79,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
             lblSelected.setText("Selected: Reservation #" + selectedReservation.getReservationId()
                     + " - " + selectedReservation.getCustomerName());
             selectionBar.setVisible(true);
+               updateCheckButtons();
         });
     }
 
@@ -93,6 +87,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         selectedReservation = null;
         lblSelected.setText("No reservation selected");
         selectionBar.setVisible(false);
+           updateCheckButtons();
     }
 
     // ---------- delete ----------
@@ -121,30 +116,109 @@ public class reservationsTablePanel extends javax.swing.JPanel {
     }
 
     // ---------- reload table ----------
-    public void refreshTable() {
-        
-           List<Reservation> reservations = reservationService.getAllReservations();
-        DefaultTableModel model = (DefaultTableModel) reservationTable.getModel();
+// reload from the service, keeping the current search applied
+public void refreshTable() {
+    loadTable(filter(reservationService.getAllReservations(), currentQuery));
+}
 
-        model.setRowCount(0);
-        for (Reservation r : reservations) {
+// fills the table with whatever list you pass in
+private void loadTable(List<Reservation> reservations) {
+    DefaultTableModel model = (DefaultTableModel) reservationTable.getModel();
+    model.setRowCount(0);
+    for (Reservation r : reservations) {
+        model.addRow(new Object[]{
+            r.getReservationId(),
+            r.getCustomerName(),
+            r.getRoomId(),
+            r.getCheckIn(),
+            r.getCheckOut(),
+            r.getTotalPrice(),
+            r.getStatus()
+        });
+    }
+}
+    
+    
+    // ---------- check in / check out ----------
+private void onCheckIn() {
+    changeRoomStatus("Occupied");
+}
 
-            model.addRow(new Object[]{
-                r.getReservationId(),
-                r.getCustomerName(),
-                r.getRoomId(),
-                r.getCheckIn(),
-                r.getCheckOut(),
-                r.getTotalPrice(),
-                r.getStatus()
-            });
+private void onCheckOut() {
+    changeRoomStatus("Available");
+}
+
+// Shared logic: the reservation stays Confirmed, only the room changes
+private void changeRoomStatus(String newStatus) {
+    if (selectedReservation == null) return;
+
+    boolean found = roomService.updateStatus(selectedReservation.getRoomId(), newStatus);
+    if (!found) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Room not found.");
+        return;
+    }
+
+    refreshTable();
+}
+
+// Show Check In / Check Out only when they apply
+private void updateCheckButtons() {
+    boolean showIn = false;
+    boolean showOut = false;
+
+    if (selectedReservation != null
+            && "Confirmed".equals(selectedReservation.getStatus())) {
+
+        Optional<Room> found = roomService.findById(selectedReservation.getRoomId());
+        if (found.isPresent()) {
+            String roomStatus = found.get().getStatus();
+            showIn = "Reserved".equals(roomStatus);   // confirmed + reserved -> Check In
+            showOut = "Occupied".equals(roomStatus);  // confirmed + occupied -> Check Out
         }
-        
+    }
 
+    checkInBtn.setVisible(showIn);
+    checkOutBtn.setVisible(showOut);
 }
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+
+
+private String currentQuery = "";
+
+// called by the search bar
+public void search(String query) {
+    currentQuery = (query == null) ? "" : query.trim().toLowerCase();
+    clearSelection();
+    refreshTable();
+}
+
+private List<Reservation> filter(List<Reservation> list, String q) {
+    if (q.isEmpty()) return list;
+    return list.stream()
+            .filter(r -> matches(r, q))
+            .collect(Collectors.toList());
+}
+
+// matches reservation ID, customer name, room ID, status, or either date
+private boolean matches(Reservation r, String q) {
+    return has(String.valueOf(r.getReservationId()), q)
+        || has(r.getCustomerName(), q);
+        
+}
+
+private boolean has(String value, String q) {
+    return Objects.toString(value, "").toLowerCase().contains(q);
+}
     
     
 
@@ -160,10 +234,12 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         jScrollPane1 = new javax.swing.JScrollPane();
         reservationTable = new javax.swing.JTable();
         jPanel1 = new javax.swing.JPanel();
-        lblSelected = new javax.swing.JLabel();
         selectionBar = new javax.swing.JPanel();
         btnEdit = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
+        checkInBtn = new javax.swing.JButton();
+        checkOutBtn = new javax.swing.JButton();
+        lblSelected = new javax.swing.JLabel();
 
         addFocusListener(new java.awt.event.FocusAdapter() {
             public void focusGained(java.awt.event.FocusEvent evt) {
@@ -189,8 +265,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         reservationTable.setShowGrid(false);
         jScrollPane1.setViewportView(reservationTable);
 
-        lblSelected.setText("Select a row to edit/delete");
-
         btnEdit.setBackground(new java.awt.Color(204, 204, 255));
         btnEdit.setText("Edit");
         btnEdit.addActionListener(this::btnEditActionPerformed);
@@ -204,9 +278,9 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         selectionBarLayout.setHorizontalGroup(
             selectionBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(selectionBarLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap()
                 .addComponent(btnEdit)
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
                 .addComponent(btnDelete))
         );
         selectionBarLayout.setVerticalGroup(
@@ -219,37 +293,53 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
+        checkInBtn.setBackground(new java.awt.Color(204, 204, 255));
+        checkInBtn.setText("Check-In");
+        checkInBtn.addActionListener(this::checkInBtnActionPerformed);
+
+        checkOutBtn.setBackground(new java.awt.Color(204, 204, 255));
+        checkOutBtn.setText("Check-out");
+
+        lblSelected.setText("Select a row to edit/delete");
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addComponent(checkInBtn)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(checkOutBtn)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblSelected, javax.swing.GroupLayout.PREFERRED_SIZE, 297, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 279, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(selectionBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(selectionBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblSelected, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(selectionBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(checkOutBtn)
+                        .addComponent(checkInBtn)
+                        .addComponent(lblSelected, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane1)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 744, Short.MAX_VALUE)
             .addComponent(jPanel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 387, Short.MAX_VALUE))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 391, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -272,10 +362,16 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnDeleteActionPerformed
 
+    private void checkInBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_checkInBtnActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_checkInBtnActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnEdit;
+    private javax.swing.JButton checkInBtn;
+    private javax.swing.JButton checkOutBtn;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblSelected;

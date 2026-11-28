@@ -12,6 +12,7 @@ com\mycompany\hotel_booking_system\reservation_panels\reservationsTablePanel$1.c
 com\mycompany\hotel_booking_system\dashboardPanel.class
 com\mycompany\hotel_booking_system\MainFrame.class
 com\mycompany\hotel_booking_system\models\Room.class
+com\mycompany\hotel_booking_system\reservation_panels\reservationManagementPanel$1.class
 com\mycompany\hotel_booking_system\room_panels\roomsTablePanel$2.class
 com\mycompany\hotel_booking_system\reservation_panels\reservationManagementPanel.class
 com\mycompany\hotel_booking_system\models\Reservation.class
@@ -21,4 +22,5 @@ com\mycompany\hotel_booking_system\Service\RoomService.class
 com\mycompany\hotel_booking_system\reservation_panels\reservationFormPanel.class
 com\mycompany\hotel_booking_system\room_panels\roomManagementPanel.class
 com\mycompany\hotel_booking_system\reservation_panels\reservationsTablePanel$2.class
+com\mycompany\hotel_booking_system\room_panels\roomManagementPanel$1.class
 com\mycompany\hotel_booking_system\utils\OptionPaneStyler.class
