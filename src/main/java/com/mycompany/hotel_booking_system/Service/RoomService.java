@@ -1,8 +1,9 @@
-  /*
+/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.mycompany.hotel_booking_system.Service;
+
 import com.mycompany.hotel_booking_system.models.Room;
 
 /**
@@ -21,9 +22,11 @@ import java.util.List;
 import java.util.Optional;
 
 public class RoomService {
+
     private final Path filePath;
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-    private final Type listType = new TypeToken<List<Room>>(){}.getType();
+    private final Type listType = new TypeToken<List<Room>>() {
+    }.getType();
     private List<Room> rooms = new ArrayList<>();
 
     public RoomService(String fileName) {
@@ -34,7 +37,7 @@ public class RoomService {
     // Load from file (creates an empty list if the file doesn't exist)
     public void load() {
         if (!Files.exists(filePath)) {
-              System.out.println("file");
+            System.out.println("file");
             rooms = new ArrayList<>();
             return;
         }
@@ -69,12 +72,15 @@ public class RoomService {
 
     public List<Room> getAvailableRooms() {
         return rooms.stream()
-                .filter(r -> "Available".equalsIgnoreCase(r.getStatus()))
-                .toList();
+                .filter(r -> "Available".equalsIgnoreCase(r.getStatus()) || "Pending".equalsIgnoreCase(r.getStatus())
+                        || "Confirmed".equalsIgnoreCase(r.getStatus()) || "Reserved".equalsIgnoreCase(r.getStatus()) || "Occupied".equalsIgnoreCase(r.getStatus()))
+                .toList()  ;
     }
 
     public boolean addRoom(Room room) {
-        if (findById(room.getRoomId()).isPresent()) return false; // duplicate id
+        if (findById(room.getRoomId()).isPresent()) {
+            return false; // duplicate id
+        }
         rooms.add(room);
         save();
         return true;
@@ -82,31 +88,36 @@ public class RoomService {
 
     public boolean updateStatus(int id, String newStatus) {
         Optional<Room> room = findById(id);
-        if (room.isEmpty()) return false;
+        if (room.isEmpty()) {
+            return false;
+        }
         room.get().setStatus(newStatus);
         save();
         return true;
     }
-    
-     public boolean updateRoom(Room  r) {
-         int id = r.getRoomId();
+
+    public boolean updateRoom(Room r) {
+        int id = r.getRoomId();
         Optional<Room> room = findById(id);
-        if (room.isEmpty()) return false;
+        if (room.isEmpty()) {
+            return false;
+        }
         room.get().setRoomType(r.getRoomType());
-           room.get().setPrice(r.getPrice());
-              room.get().setStatus(r.getStatus());
-        
+        room.get().setPrice(r.getPrice());
+        room.get().setStatus(r.getStatus());
+
         save();
         return true;
     }
 
     public boolean deleteRoom(int id) {
         boolean removed = rooms.removeIf(r -> r.getRoomId() == id);
-        if (removed) save();
+        if (removed) {
+            save();
+        }
         return removed;
     }
-    
-    
+
     public int generateNextId() {
         int max = 0;
         for (Room r : rooms) {
@@ -114,7 +125,5 @@ public class RoomService {
         }
         return max + 1;
     }
-    
-    
-}
 
+}

@@ -167,7 +167,17 @@ public class updateReservationPanel extends javax.swing.JPanel {
     }
     
     
-    
+    private boolean checkRoomAvailable(int roomId, String checkIn, String checkOut) {
+    if (!reservationService.isRoomAvailable(roomId, checkIn, checkOut)) {
+        Toast.show(
+                this,
+                "Room " + roomId + " is not available on the chosen dates\n("
+                        + checkIn + " to " + checkOut + ").\nPlease pick other dates or another room.",
+                "Red");
+        return false;
+    }
+    return true;
+}
     
     
     
@@ -348,18 +358,22 @@ public class updateReservationPanel extends javax.swing.JPanel {
         String status = cmbStatus.getSelectedItem().toString();
         double price = calculateTotalPrice(selectedRoom.getPrice());
         lblTotalPrice.setText(String.format("₱%.2f", price));
-
+        
+        if (!checkRoomAvailable(roomId, checkInDate, checkOutDate)) return;
+       
         Reservation updated = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
 
         reservationService.updateReservation(updated);
         
         //update room status base on reservation status
+        String roomStatus = selectedRoom.getStatus();
+         
+        
+        
         switch(status){
-        
-        
             case "Confirmed":    roomService.updateStatus(roomId, "Reserved"); break;
                 case "Cancelled":    roomService.updateStatus(roomId, "Available"); break;
-                           case "C":    roomService.updateStatus(roomId, "Available"); break;
+                 case "Pending": if(roomStatus == "Reserved")  roomService.updateStatus(roomId, "Available"); break;
         
         }
         Toast.show(this, "Reservation Updated!", "Green");

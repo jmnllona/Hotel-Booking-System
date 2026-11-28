@@ -93,7 +93,6 @@ private double calculateTotalPrice(double roomPrice) {
         cmbStatus.removeAllItems();
         cmbStatus.addItem("Pending");
         cmbStatus.addItem("Confirmed");
-        cmbStatus.addItem("Cancelled");
 
       loadAvailableRooms();
     }
@@ -145,7 +144,19 @@ public void clearForm() {
 
 
 
-
+    
+    private boolean checkRoomAvailable(int roomId, String checkIn, String checkOut) {
+    if (!reservationService.isRoomAvailable(roomId, checkIn, checkOut)) {
+        Toast.show(
+                this,
+                "Room " + roomId + " is not available on the chosen dates\n("
+                        + checkIn + " to " + checkOut + ").\nPlease pick other dates or another room.",
+                "Red");
+        return false;
+    }
+    return true;
+}
+    
 
 
 
@@ -306,10 +317,15 @@ public void clearForm() {
         double price = calculateTotalPrice(selectedRoom.getPrice());
         lblTotalPrice.setText(String.format("₱%.2f", price));
 
+        
+         if (!checkRoomAvailable(roomId, checkInDate, checkOutDate)) return;
+        
         Reservation newReservation = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
 
         reservationService.addReservation(newReservation);
-        roomService.updateStatus(roomId, status);     
+         switch(status){
+            case "Confirmed":    roomService.updateStatus(roomId, "Reserved"); break;    
+        }   
         Toast.show(this, "New Reservation Created!" , "Green");
           
         parent.showPanel(new reservationManagementPanel(parent));

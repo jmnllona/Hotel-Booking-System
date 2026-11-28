@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class ReservationService {
 
@@ -168,33 +169,47 @@ public class ReservationService {
         return removed;
     }
     
+    
+    
+    
+    
+    
+    
+    
+      
+    public boolean isRoomAvailable(int roomId, String checkIn, String checkOut) {
+        LocalDate newIn = LocalDate.parse(checkIn);
+        LocalDate newOut = LocalDate.parse(checkOut);
+
+        for (Reservation r : reservations) {
+            if (r.getRoomId() != roomId || r.getStatus().equalsIgnoreCase("Cancelled")) {
+                continue;
+            }
+            LocalDate existingIn = LocalDate.parse(r.getCheckIn());
+            LocalDate existingOut = LocalDate.parse(r.getCheckOut());
+
+            // Overlap if new starts before existing ends AND new ends after existing starts
+            if (newIn.isBefore(existingOut) && newOut.isAfter(existingIn)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    
+    
+
+
+// all reservations for one room
+public List<Reservation> getReservationsByRoom(String roomId) {
+    return getAllReservations().stream()
+            .filter(r -> String.valueOf(r.getRoomId()).equals(String.valueOf(roomId)))
+            .collect(Collectors.toList());
 }
-//
-//    // ---------- Availability ----------
-//
-//    /**
-//     * Checks whether a room is free for the given dates (format: yyyy-MM-dd).
-//     * Cancelled reservations are ignored. Check-out day is treated as free for a new check-in.
-//     */
-//    public boolean isRoomAvailable(int roomId, String checkIn, String checkOut) {
-//        LocalDate newIn = LocalDate.parse(checkIn);
-//        LocalDate newOut = LocalDate.parse(checkOut);
-//
-//        for (Reservation r : reservations) {
-//            if (r.getRoomId() != roomId || r.getStatus().equalsIgnoreCase("Cancelled")) {
-//                continue;
-//            }
-//            LocalDate existingIn = LocalDate.parse(r.getCheckIn());
-//            LocalDate existingOut = LocalDate.parse(r.getCheckOut());
-//
-//            // Overlap if new starts before existing ends AND new ends after existing starts
-//            if (newIn.isBefore(existingOut) && newOut.isAfter(existingIn)) {
-//                return false;
-//            }
-//        }
-//        return true;
-//    }
-//}
 
 
+
+
+
+    
+}
 

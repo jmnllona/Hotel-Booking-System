@@ -31,10 +31,7 @@ public class addRoomFormPanel extends javax.swing.JPanel {
 
         cmbStatus.removeAllItems();
          cmbStatus.addItem("Available");
-        cmbStatus.addItem("Pending");
-        cmbStatus.addItem("Confirmed");
-        cmbStatus.addItem("Cancelled");
-
+        cmbStatus.addItem("Maintenance");
     }
 
     
