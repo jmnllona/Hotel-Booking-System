@@ -274,41 +274,53 @@ public class updateReservationPanel extends javax.swing.JPanel {
         jLabel7 = new javax.swing.JLabel();
         IDlabel = new javax.swing.JLabel();
 
+        setBackground(new java.awt.Color(30, 36, 66));
+
+        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
         jLabel6.setText("Status:");
 
-        lblTotalPrice.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
-        lblTotalPrice.setForeground(new java.awt.Color(0, 102, 0));
+        lblTotalPrice.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblTotalPrice.setForeground(new java.awt.Color(204, 255, 204));
         lblTotalPrice.setText("$10000");
 
+        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
         jLabel8.setText("Price:");
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("Update Reservation");
 
         resetFormButton.setBackground(new java.awt.Color(204, 204, 255));
         resetFormButton.setText("Discard Changes");
         resetFormButton.addActionListener(this::resetFormButtonActionPerformed);
 
+        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
         jLabel2.setText("Customer's name:");
 
         saveButton.setBackground(new java.awt.Color(204, 255, 204));
         saveButton.setText("Save Reservation");
         saveButton.addActionListener(this::saveButtonActionPerformed);
 
+        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
         jLabel3.setText("Room:");
 
         cmbRoom.addActionListener(this::cmbRoomActionPerformed);
 
+        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
         jLabel4.setText("Check-in-Date");
 
+        jLabel5.setForeground(new java.awt.Color(255, 255, 255));
         jLabel5.setText("Check-out-Date:");
 
         jTextField1.addActionListener(this::jTextField1ActionPerformed);
 
+        jLabel7.setForeground(new java.awt.Color(255, 255, 255));
         jLabel7.setText("Id:");
 
+        IDlabel.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        IDlabel.setForeground(new java.awt.Color(255, 255, 255));
         IDlabel.setText("0");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);

@@ -21,7 +21,7 @@ public class Hotel_Booking_System {
          frame.setLocationRelativeTo(null);
       frame.setVisible(true);
       
-      frame.showPanel(new dashboardPanel(frame));
+      frame.showPanel(new DashboardPanel(frame));
         
         
     }

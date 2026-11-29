@@ -86,9 +86,13 @@ public class roomManagementPanel extends javax.swing.JPanel {
         searchField = new javax.swing.JTextField();
         searchIcon = new javax.swing.JLabel();
 
+        setBackground(new java.awt.Color(30, 36, 66));
+
         createRoomButton.setBackground(new java.awt.Color(204, 204, 255));
         createRoomButton.setText("+ New Room");
         createRoomButton.addActionListener(this::createRoomButtonActionPerformed);
+
+        contentPanel.setBackground(new java.awt.Color(30, 36, 66));
 
         javax.swing.GroupLayout contentPanelLayout = new javax.swing.GroupLayout(contentPanel);
         contentPanel.setLayout(contentPanelLayout);
@@ -101,9 +105,13 @@ public class roomManagementPanel extends javax.swing.JPanel {
             .addGap(0, 384, Short.MAX_VALUE)
         );
 
+        jLabel1.setBackground(new java.awt.Color(255, 255, 255));
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("Room Management");
 
+        searchIcon.setBackground(new java.awt.Color(255, 255, 255));
+        searchIcon.setForeground(new java.awt.Color(255, 255, 255));
         searchIcon.setText("0");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);

@@ -234,25 +234,34 @@ public class reservationFormPanel extends javax.swing.JPanel {
         dateCheckIn = new com.toedter.calendar.JDateChooser();
         dateCheckOut = new com.toedter.calendar.JDateChooser();
 
+        setBackground(new java.awt.Color(30, 36, 66));
+
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("New Reservation");
 
+        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
         jLabel2.setText("Customer's name:");
 
+        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
         jLabel3.setText("Room:");
 
         cmbRoom.addActionListener(this::cmbRoomActionPerformed);
 
+        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
         jLabel4.setText("Check-in-Date");
 
+        jLabel5.setForeground(new java.awt.Color(255, 255, 255));
         jLabel5.setText("Check-out-Date:");
 
+        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
         jLabel6.setText("Status:");
 
-        lblTotalPrice.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
-        lblTotalPrice.setForeground(new java.awt.Color(0, 102, 0));
+        lblTotalPrice.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblTotalPrice.setForeground(new java.awt.Color(204, 255, 204));
         lblTotalPrice.setText("$10000");
 
+        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
         jLabel8.setText("Price:");
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));

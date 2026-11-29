@@ -89,29 +89,38 @@ public class addRoomFormPanel extends javax.swing.JPanel {
         cmbType = new javax.swing.JComboBox<>();
         saveButton = new javax.swing.JButton();
 
+        setBackground(new java.awt.Color(30, 36, 66));
+
         priceField.addActionListener(this::priceFieldActionPerformed);
 
-        jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
         jLabel4.setText("₱");
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
+        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
         jLabel6.setText("Status:");
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("Add Room");
 
-        jLabel7.setText("#:");
+        jLabel7.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel7.setText("Id:");
 
         resetFormButton.setBackground(new java.awt.Color(204, 204, 255));
         resetFormButton.setText("Discard Changes");
         resetFormButton.addActionListener(this::resetFormButtonActionPerformed);
 
+        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
         jLabel8.setText("Price:");
 
-        IDlabel.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        IDlabel.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        IDlabel.setForeground(new java.awt.Color(255, 255, 255));
         IDlabel.setText("0");
 
+        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
         jLabel2.setText("Type:");
 
         cmbType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));

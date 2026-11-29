@@ -113,36 +113,45 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
         priceField = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
 
+        setBackground(new java.awt.Color(30, 36, 66));
+
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cmbStatus.addActionListener(this::cmbStatusActionPerformed);
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("Update Room");
 
+        jLabel7.setForeground(new java.awt.Color(255, 255, 255));
         jLabel7.setText("Id:");
 
         resetFormButton.setBackground(new java.awt.Color(204, 204, 255));
         resetFormButton.setText("Discard Changes");
         resetFormButton.addActionListener(this::resetFormButtonActionPerformed);
 
-        IDlabel.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        IDlabel.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        IDlabel.setForeground(new java.awt.Color(255, 255, 255));
         IDlabel.setText("0");
 
+        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
         jLabel2.setText("Type:");
 
         saveButton.setBackground(new java.awt.Color(204, 255, 204));
         saveButton.setText("Save Room");
         saveButton.addActionListener(this::saveButtonActionPerformed);
 
+        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
         jLabel6.setText("Status:");
 
+        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
         jLabel8.setText("Price:");
 
         cmbType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         priceField.addActionListener(this::priceFieldActionPerformed);
 
-        jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
         jLabel4.setText("₱");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
