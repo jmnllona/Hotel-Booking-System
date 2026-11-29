@@ -1,0 +1,29 @@
+[
+  {
+    "reservationId": 1,
+    "customerName": "Sir Ryan",
+    "roomId": 101,
+    "checkIn": "2026-11-28",
+    "checkOut": "2026-11-30",
+    "totalPrice": 3000.0,
+    "status": "Completed"
+  },
+  {
+    "reservationId": 2,
+    "customerName": "Joms",
+    "roomId": 406,
+    "checkIn": "2026-11-28",
+    "checkOut": "2026-11-30",
+    "totalPrice": 4444.0,
+    "status": "Completed"
+  },
+  {
+    "reservationId": 3,
+    "customerName": "Joe",
+    "roomId": 405,
+    "checkIn": "2026-11-28",
+    "checkOut": "2026-11-29",
+    "totalPrice": 5500.0,
+    "status": "Completed"
+  }
+]
