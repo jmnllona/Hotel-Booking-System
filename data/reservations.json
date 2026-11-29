@@ -43,5 +43,14 @@
     "checkOut": "2026-11-30",
     "totalPrice": 1500.0,
     "status": "Confirmed"
+  },
+  {
+    "reservationId": 6,
+    "customerName": "srgtrgs",
+    "roomId": 104,
+    "checkIn": "2026-11-29",
+    "checkOut": "2026-11-30",
+    "totalPrice": 1500.0,
+    "status": "Pending"
   }
 ]
