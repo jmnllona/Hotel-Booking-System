@@ -30,7 +30,7 @@ import javax.swing.table.DefaultTableModel;
  */
 public class reservationsTablePanel extends javax.swing.JPanel {
 
-        private static final Color PENDING_COLOR = new Color(230, 175, 0);
+    private static final Color PENDING_COLOR = new Color(230, 175, 0);
     private static final Color CONFIRMED_COLOR = new Color(0, 153, 51);
     private static final Color CANCELLED_COLOR = new Color(204, 0, 0);
     private static final Color CHECKED_IN_COLOR = new Color(0, 153, 51);
@@ -46,7 +46,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
      */
     public reservationsTablePanel(MainFrame parent) {
         initComponents();
-                reservationTable.setDefaultEditor(Object.class, null);
+        reservationTable.setDefaultEditor(Object.class, null);
 
         this.parent = parent;
 
@@ -57,10 +57,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         refreshTable();
     }
 
-    
-    
-    
-    
     // ---------- center align ALL columns ----------
     private void centerAlignAllColumns() {
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
@@ -326,7 +322,16 @@ public class reservationsTablePanel extends javax.swing.JPanel {
 
     // reload from the service, keeping the current search applied
     public void refreshTable() {
-        loadTable(filter(reservationService.getAllReservations(), currentQuery));
+
+        List<Reservation> reservations
+                = filter(reservationService.getAllReservations(),
+                        currentQuery);
+
+        lblTotalReservations.setText(
+                "Total Reservations: " + reservations.size()
+        );
+
+        loadTable(reservations);
     }
 
     // fills the table with whatever list you pass in
@@ -345,16 +350,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
             });
         }
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -375,6 +371,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         checkInBtn = new javax.swing.JButton();
         checkOutBtn = new javax.swing.JButton();
         lblSelected = new javax.swing.JLabel();
+        lblTotalReservations = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(30, 36, 66));
 
@@ -455,6 +452,9 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         lblSelected.setForeground(new java.awt.Color(255, 255, 255));
         lblSelected.setText("Select a row to edit/delete");
 
+        lblTotalReservations.setForeground(new java.awt.Color(255, 255, 255));
+        lblTotalReservations.setText("Total Reservations: 0");
+
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
@@ -464,8 +464,10 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(checkOutBtn)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblSelected, javax.swing.GroupLayout.PREFERRED_SIZE, 297, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblSelected)
+                .addGap(149, 149, 149)
+                .addComponent(lblTotalReservations)
+                .addGap(69, 69, 69)
                 .addComponent(selectionBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -478,7 +480,8 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                     .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(checkOutBtn)
                         .addComponent(checkInBtn)
-                        .addComponent(lblSelected, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(lblSelected, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblTotalReservations)))
                 .addContainerGap())
         );
 
@@ -553,6 +556,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblSelected;
+    private javax.swing.JLabel lblTotalReservations;
     private javax.swing.JTable reservationTable;
     private javax.swing.JPanel selectionBar;
     // End of variables declaration//GEN-END:variables

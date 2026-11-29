@@ -28,16 +28,18 @@ import javax.swing.table.DefaultTableModel;
  * @author jeral
  */
 public class roomsTablePanel extends javax.swing.JPanel {
-  private final RoomService roomService = new RoomService("data/rooms.json");
+
+    private final RoomService roomService = new RoomService("data/rooms.json");
     private final MainFrame parent;
     private Room selectedRoom;
     private String currentQuery = "";
+
     /**
      * Creates new form roomsTablePanell
      */
     public roomsTablePanel(MainFrame parent) {
         initComponents();
-                roomTable.setDefaultEditor(Object.class, null);
+        roomTable.setDefaultEditor(Object.class, null);
 
         this.parent = parent;
 
@@ -46,14 +48,8 @@ public class roomsTablePanel extends javax.swing.JPanel {
         initRowListener();
         refreshTable();
     }
-    
-    
-    
-    
-    
-    
-    
-        // ---------- center align ALL columns + green/red status dot ----------
+
+    // ---------- center align ALL columns + green/red status dot ----------
     private void styleTableColumns() {
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
@@ -215,7 +211,15 @@ public class roomsTablePanel extends javax.swing.JPanel {
 
     // reload from the service, keeping the current search applied
     public void refreshTable() {
-        loadTable(filter(roomService.getAllRooms(), currentQuery));
+
+        List<Room> rooms
+                = filter(roomService.getAllRooms(), currentQuery);
+
+        lblTotalRooms.setText(
+                "Total Rooms: " + rooms.size()
+        );
+
+        loadTable(rooms);
     }
 
     // fills the table with whatever list you pass in
@@ -234,7 +238,6 @@ public class roomsTablePanel extends javax.swing.JPanel {
             });
         }
     }
-
 
     /**
      * This method is called from within the constructor to initialize the form.
