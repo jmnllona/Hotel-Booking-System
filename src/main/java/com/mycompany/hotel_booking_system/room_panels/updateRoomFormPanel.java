@@ -38,6 +38,134 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
         cmbStatus.addItem("Maintenance");
 
         initializeRoom(this.room);
+        applyTheme();
+    }
+
+    // ---------- theme: same dark card as the Add Room form ----------
+    private static final java.awt.Color CONTENT_BG = new java.awt.Color(24, 29, 54);
+    private static final java.awt.Color CARD_BG = new java.awt.Color(36, 42, 74);
+    private static final java.awt.Color INPUT_BG = new java.awt.Color(26, 31, 58);
+    private static final java.awt.Color BORDER_COLOR = new java.awt.Color(58, 67, 110);
+    private static final java.awt.Color ACCENT_GOLD = new java.awt.Color(234, 197, 94);
+    private static final java.awt.Color DARK_TEXT = new java.awt.Color(19, 23, 44);
+    private static final java.awt.Color TEXT_LIGHT = new java.awt.Color(241, 245, 249);
+    private static final java.awt.Color TEXT_MUTED = new java.awt.Color(172, 182, 208);
+
+    private void applyTheme() {
+        removeAll();
+        setBackground(CONTENT_BG);
+        setLayout(new java.awt.GridBagLayout());
+
+        javax.swing.JPanel card = new javax.swing.JPanel(new java.awt.BorderLayout(0, 20));
+        card.setBackground(CARD_BG);
+        card.setPreferredSize(new java.awt.Dimension(480, 360));
+        card.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(2, 0, 0, 0, ACCENT_GOLD),
+                javax.swing.BorderFactory.createCompoundBorder(
+                        javax.swing.BorderFactory.createLineBorder(BORDER_COLOR),
+                        javax.swing.BorderFactory.createEmptyBorder(24, 28, 24, 28))));
+
+        jLabel1.setText("Edit Room");
+        jLabel1.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 22));
+        jLabel1.setForeground(TEXT_LIGHT);
+        jLabel1.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR),
+                javax.swing.BorderFactory.createEmptyBorder(0, 0, 12, 0)));
+        card.add(jLabel1, java.awt.BorderLayout.NORTH);
+
+        javax.swing.JPanel form = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        form.setOpaque(false);
+
+        jLabel7.setText("Room #");
+        jLabel2.setText("Type");
+        jLabel8.setText("Price");
+        jLabel6.setText("Status");
+
+        IDlabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 16));
+        IDlabel.setForeground(ACCENT_GOLD);
+
+        for (javax.swing.JComboBox<?> box : java.util.List.of(cmbType, cmbStatus)) {
+            com.mycompany.hotel_booking_system.utils.DarkInputs.styleComboBox(box, null);
+            box.setPreferredSize(new java.awt.Dimension(240, 34));
+        }
+
+        priceField.setPreferredSize(new java.awt.Dimension(240, 34));
+        priceField.setBackground(INPUT_BG);
+        priceField.setForeground(TEXT_LIGHT);
+        priceField.setCaretColor(TEXT_LIGHT);
+        priceField.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        priceField.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 6, 4, 10));
+
+        // peso sign sits inside the price box, on the left
+        jLabel4.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 14));
+        jLabel4.setForeground(TEXT_MUTED);
+        jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 0));
+        javax.swing.JPanel priceBox = new javax.swing.JPanel(new java.awt.BorderLayout());
+        priceBox.setBackground(INPUT_BG);
+        priceBox.setBorder(javax.swing.BorderFactory.createLineBorder(BORDER_COLOR));
+        priceBox.add(jLabel4, java.awt.BorderLayout.WEST);
+        priceBox.add(priceField, java.awt.BorderLayout.CENTER);
+
+        addFormRow(form, 0, jLabel7, IDlabel);
+        addFormRow(form, 1, jLabel2, cmbType);
+        addFormRow(form, 2, jLabel8, priceBox);
+        addFormRow(form, 3, jLabel6, cmbStatus);
+
+        // push rows to the top of the card
+        java.awt.GridBagConstraints filler = new java.awt.GridBagConstraints();
+        filler.gridy = 4;
+        filler.weighty = 1.0;
+        form.add(javax.swing.Box.createVerticalGlue(), filler);
+
+        card.add(form, java.awt.BorderLayout.CENTER);
+
+        javax.swing.JPanel actions = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+        actions.setOpaque(false);
+        resetFormButton.setText("Cancel");
+        saveButton.setText("Save Changes");
+        styleButton(resetFormButton, new java.awt.Color(54, 63, 102), TEXT_LIGHT);
+        styleButton(saveButton, ACCENT_GOLD, DARK_TEXT);
+        actions.add(resetFormButton);
+        actions.add(saveButton);
+        card.add(actions, java.awt.BorderLayout.SOUTH);
+
+        java.awt.GridBagConstraints outer = new java.awt.GridBagConstraints();
+        outer.insets = new java.awt.Insets(20, 24, 20, 24);
+        add(card, outer);
+
+        revalidate();
+        repaint();
+    }
+
+    private void addFormRow(javax.swing.JPanel form, int row, javax.swing.JLabel label, javax.swing.JComponent field) {
+        label.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        label.setForeground(TEXT_MUTED);
+        label.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 6));
+
+        java.awt.GridBagConstraints left = new java.awt.GridBagConstraints();
+        left.gridx = 0;
+        left.gridy = row;
+        left.anchor = java.awt.GridBagConstraints.WEST;
+        left.insets = new java.awt.Insets(8, 0, 8, 18);
+        form.add(label, left);
+
+        java.awt.GridBagConstraints right = new java.awt.GridBagConstraints();
+        right.gridx = 1;
+        right.gridy = row;
+        right.weightx = 1.0;
+        right.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        right.insets = new java.awt.Insets(8, 0, 8, 0);
+        form.add(field, right);
+    }
+
+    private void styleButton(javax.swing.JButton btn, java.awt.Color bg, java.awt.Color fg) {
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+        btn.setFocusPainted(false);
+        btn.setOpaque(true);
+        btn.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(9, 18, 9, 18));
     }
 
     private void initializeRoom(Room room) {
@@ -92,7 +220,12 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
             return "Enter Price.";
         }
         
-           double price = Double.parseDouble( priceField.getText());
+           double price;
+        try {
+            price = Double.parseDouble(priceField.getText().trim().replace(",", ""));
+        } catch (NumberFormatException e) {
+            return "Price must be a number.";
+        }
        
         
            if (price < 500) {
@@ -255,7 +388,23 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
         int roomID = room.getRoomId();
         String type = cmbType.getSelectedItem().toString();
         String status = cmbStatus.getSelectedItem().toString();
-        double price = Double.parseDouble(priceField.getText());
+        double price = Double.parseDouble(priceField.getText().trim().replace(",", ""));
+
+        // warn before putting a room with active bookings into Maintenance
+        if ("Maintenance".equalsIgnoreCase(status) && !"Maintenance".equalsIgnoreCase(room.getStatus())) {
+            int active = new com.mycompany.hotel_booking_system.Service.ReservationService()
+                    .getActiveReservationsForRoom(roomID).size();
+            if (active > 0) {
+                int choice = javax.swing.JOptionPane.showConfirmDialog(this,
+                        "Room " + roomID + " still has " + active + " active reservation(s).\n"
+                        + "Put it in Maintenance anyway?",
+                        "Room has bookings", javax.swing.JOptionPane.YES_NO_OPTION,
+                        javax.swing.JOptionPane.WARNING_MESSAGE);
+                if (choice != javax.swing.JOptionPane.YES_OPTION) {
+                    return;
+                }
+            }
+        }
 
         Room updated = new Room(roomID, type, price, status);
 

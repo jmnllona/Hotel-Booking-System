@@ -57,9 +57,9 @@ public class ReservationService {
             String json = Files.readString(filePath, StandardCharsets.UTF_8);
             List<Reservation> loaded = gson.fromJson(json, LIST_TYPE);
             reservations = (loaded != null) ? loaded : new ArrayList<>();
-        } catch (IOException e) {
-            System.err.println("Failed to load reservations: " + e.getMessage());
+        } catch (IOException | RuntimeException e) {   // RuntimeException = bad JSON
             reservations = new ArrayList<>();
+            com.mycompany.hotel_booking_system.utils.DataFiles.reportUnreadable(filePath, e);
         }
     }
 

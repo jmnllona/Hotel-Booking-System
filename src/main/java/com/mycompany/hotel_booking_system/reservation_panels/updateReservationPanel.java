@@ -40,8 +40,13 @@ public class updateReservationPanel extends javax.swing.JPanel {
         return "Checked-In".equalsIgnoreCase(reservation.getStatus());
     }
 
+    // finished bookings (Completed or Cancelled) are read-only
     private boolean isCompleted() {
-        return "Completed".equalsIgnoreCase(reservation.getStatus());
+        return "Completed".equalsIgnoreCase(reservation.getStatus()) || isCancelled();
+    }
+
+    private boolean isCancelled() {
+        return "Cancelled".equalsIgnoreCase(reservation.getStatus());
     }
 
     // ---------- fill the form ----------
@@ -57,7 +62,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         loadAvailableRooms();
 
         cmbStatus.setSelectedItem(reservation.getStatus());
-        lblTotalPrice.setText(String.format("₱%.2f", reservation.getTotalPrice()));
+        lblTotalPrice.setText(peso(reservation.getTotalPrice()));
 
         applyStatusLocks();
         loading = false;
@@ -75,6 +80,10 @@ public class updateReservationPanel extends javax.swing.JPanel {
         dateCheckOut.setEnabled(!isCompleted());
         jTextField1.setEnabled(!isCompleted());
         saveButton.setEnabled(!isCompleted());
+        saveButton.setVisible(!isCompleted());   // nothing to save on a completed stay
+        if (isCompleted()) {
+            resetFormButton.setText("Back");
+        }
     }
 
     // ---------- rooms depend on the chosen dates ----------
@@ -138,12 +147,12 @@ public class updateReservationPanel extends javax.swing.JPanel {
     private void updatePrice() {
         Room r = (Room) cmbRoom.getSelectedItem();
         if (r == null) {
-            lblTotalPrice.setText("₱0.00");
+            lblTotalPrice.setText(peso(0));
             return;
         }
         double price = calculateTotalPrice(r.getPrice());   // shows "Invalid dates" itself if needed
         if (price > 0) {
-            lblTotalPrice.setText(String.format("₱%.2f", price));
+            lblTotalPrice.setText(peso(price));
         }
     }
 
@@ -153,7 +162,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         Date checkOut = dateCheckOut.getDate();
 
         if (checkIn == null || checkOut == null) {
-            lblTotalPrice.setText("₱0.00");
+            lblTotalPrice.setText(peso(0));
             return 0;
         }
 
@@ -188,6 +197,16 @@ public class updateReservationPanel extends javax.swing.JPanel {
         if (!dateCheckOut.getDate().after(dateCheckIn.getDate())) {
             return "Check-out must be after check-in.";
         }
+        // dates can't be moved into the past (leaving an old date as it was is fine)
+        LocalDate today = LocalDate.now();
+        LocalDate newIn = LocalDate.parse(toIso(dateCheckIn.getDate()));
+        LocalDate newOut = LocalDate.parse(toIso(dateCheckOut.getDate()));
+        if (newIn.isBefore(today) && !newIn.toString().equals(reservation.getCheckIn())) {
+            return "Check-in can't be moved to a past date.";
+        }
+        if (newOut.isBefore(today) && !newOut.toString().equals(reservation.getCheckOut())) {
+            return "Check-out can't be moved to a past date.";
+        }
         return null;   // no errors
     }
 
@@ -200,26 +219,238 @@ public class updateReservationPanel extends javax.swing.JPanel {
         this.parent = parent;
         this.reservation = reservation;
 
-        // status choices depend on where the reservation is in its life
+        // status is changed only from the Dashboard (Paid / Check In / Check Out / Cancel),
+        // so here it is just kept as it is
         cmbStatus.removeAllItems();
-        if (isCheckedIn()) {
-            cmbStatus.addItem("Checked-In");
-        } else if (isCompleted()) {
-            cmbStatus.addItem("Completed");
-        } else {
-            cmbStatus.addItem("Pending");
-            cmbStatus.addItem("Confirmed");
-            cmbStatus.addItem("Cancelled");
-        }
+        cmbStatus.addItem(reservation.getStatus() == null ? "Pending" : reservation.getStatus());
 
+        applyTheme();
         initializeReservation(this.reservation);
+        updateLockNote();
 
         // listeners are added after filling the form
         dateCheckIn.addPropertyChangeListener("date", e -> onDatesChanged());
         dateCheckOut.addPropertyChangeListener("date", e -> onDatesChanged());
     }
 
+    // ---------- theme: same dark card as the New Reservation form ----------
+    private static final java.awt.Color CONTENT_BG = new java.awt.Color(24, 29, 54);
+    private static final java.awt.Color CARD_BG = new java.awt.Color(36, 42, 74);
+    private static final java.awt.Color INPUT_BG = new java.awt.Color(26, 31, 58);
+    private static final java.awt.Color BORDER_COLOR = new java.awt.Color(58, 67, 110);
+    private static final java.awt.Color ACCENT_GOLD = new java.awt.Color(234, 197, 94);
+    private static final java.awt.Color DARK_TEXT = new java.awt.Color(19, 23, 44);
+    private static final java.awt.Color TEXT_LIGHT = new java.awt.Color(241, 245, 249);
+    private static final java.awt.Color TEXT_MUTED = new java.awt.Color(172, 182, 208);
+    private static final java.text.DecimalFormat PESO = new java.text.DecimalFormat("#,##0.00");
+
+    private final javax.swing.JLabel lblLockNote = new javax.swing.JLabel(" ");
+    private final javax.swing.JLabel lblStatusValue = new javax.swing.JLabel();
+
+    private static String peso(double v) {
+        return "₱" + PESO.format(v);
+    }
+
+    private void applyTheme() {
+        removeAll();
+        setBackground(CONTENT_BG);
+        setLayout(new java.awt.GridBagLayout());
+
+        javax.swing.JPanel card = new javax.swing.JPanel(new java.awt.BorderLayout(0, 20));
+        card.setBackground(CARD_BG);
+        card.setPreferredSize(new java.awt.Dimension(560, 540));
+        card.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(2, 0, 0, 0, ACCENT_GOLD),
+                javax.swing.BorderFactory.createCompoundBorder(
+                        javax.swing.BorderFactory.createLineBorder(BORDER_COLOR),
+                        javax.swing.BorderFactory.createEmptyBorder(24, 28, 24, 28))));
+
+        jLabel1.setText("Edit Reservation");
+        jLabel1.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 22));
+        jLabel1.setForeground(TEXT_LIGHT);
+        jLabel1.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR),
+                javax.swing.BorderFactory.createEmptyBorder(0, 0, 12, 0)));
+        card.add(jLabel1, java.awt.BorderLayout.NORTH);
+
+        javax.swing.JPanel form = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        form.setOpaque(false);
+
+        jLabel7.setText("Reservation #");
+        jLabel2.setText("Customer Name");
+        jLabel4.setText("Check-In Date");
+        jLabel5.setText("Check-Out Date");
+        jLabel3.setText("Room");
+        jLabel6.setText("Status");
+        jLabel8.setText("Total Price");
+
+        IDlabel.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 16));
+        IDlabel.setForeground(ACCENT_GOLD);
+
+        jTextField1.setPreferredSize(new java.awt.Dimension(260, 34));
+        jTextField1.setUI(new javax.swing.plaf.basic.BasicTextFieldUI());   // keeps the dark background when disabled
+        jTextField1.setBackground(INPUT_BG);
+        jTextField1.setForeground(TEXT_LIGHT);
+        jTextField1.setDisabledTextColor(TEXT_MUTED);
+        jTextField1.setCaretColor(TEXT_LIGHT);
+        jTextField1.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        jTextField1.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createLineBorder(BORDER_COLOR),
+                javax.swing.BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+
+        com.mycompany.hotel_booking_system.utils.DarkInputs.styleComboBox(cmbRoom, null);
+        com.mycompany.hotel_booking_system.utils.DarkInputs.styleComboBox(cmbStatus, null);
+        installRoomPriceRenderer();
+        styleDateChooser(dateCheckIn);
+        styleDateChooser(dateCheckOut);
+
+        lblTotalPrice.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 24));
+        lblTotalPrice.setForeground(ACCENT_GOLD);
+
+        addFormRow(form, 0, jLabel7, IDlabel);
+        addFormRow(form, 1, jLabel2, jTextField1);
+        addFormRow(form, 2, jLabel4, dateCheckIn);
+        addFormRow(form, 3, jLabel5, dateCheckOut);
+        addFormRow(form, 4, jLabel3, cmbRoom);
+        lblStatusValue.setText(String.valueOf(cmbStatus.getSelectedItem()));
+        lblStatusValue.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        lblStatusValue.setForeground(TEXT_LIGHT);
+        addFormRow(form, 5, jLabel6, lblStatusValue);
+        addFormRow(form, 6, jLabel8, lblTotalPrice);
+
+        // explains why some fields are greyed out (Checked-In / Completed)
+        lblLockNote.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 12));
+        lblLockNote.setForeground(TEXT_MUTED);
+        java.awt.GridBagConstraints note = new java.awt.GridBagConstraints();
+        note.gridx = 0;
+        note.gridy = 7;
+        note.gridwidth = 2;
+        note.anchor = java.awt.GridBagConstraints.WEST;
+        note.insets = new java.awt.Insets(4, 0, 0, 0);
+        form.add(lblLockNote, note);
+
+        card.add(form, java.awt.BorderLayout.CENTER);
+
+        javax.swing.JPanel actions = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+        actions.setOpaque(false);
+        resetFormButton.setText("Cancel");
+        saveButton.setText("Save Changes");
+        styleButton(resetFormButton, new java.awt.Color(54, 63, 102), TEXT_LIGHT);
+        styleButton(saveButton, ACCENT_GOLD, DARK_TEXT);
+        actions.add(resetFormButton);
+        actions.add(saveButton);
+        card.add(actions, java.awt.BorderLayout.SOUTH);
+
+        java.awt.GridBagConstraints outer = new java.awt.GridBagConstraints();
+        outer.insets = new java.awt.Insets(20, 24, 20, 24);
+        add(card, outer);
+
+        revalidate();
+        repaint();
+    }
+
+    private void updateLockNote() {
+        if (isCompleted()) {
+            lblLockNote.setText(isCancelled()
+                    ? "This reservation was cancelled, so it can't be changed."
+                    : "This stay is completed, so it can't be changed.");
+        } else if (isCheckedIn()) {
+            lblLockNote.setText("Guest is checked in: only the name and check-out date can change.");
+        } else {
+            lblLockNote.setText(" ");
+        }
+    }
+
+    private void addFormRow(javax.swing.JPanel form, int row, javax.swing.JLabel label, javax.swing.JComponent field) {
+        label.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        label.setForeground(TEXT_MUTED);
+        label.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 6));
+
+        java.awt.GridBagConstraints left = new java.awt.GridBagConstraints();
+        left.gridx = 0;
+        left.gridy = row;
+        left.anchor = java.awt.GridBagConstraints.WEST;
+        left.insets = new java.awt.Insets(8, 0, 8, 18);
+        form.add(label, left);
+
+        java.awt.GridBagConstraints right = new java.awt.GridBagConstraints();
+        right.gridx = 1;
+        right.gridy = row;
+        right.weightx = 1.0;
+        right.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        right.insets = new java.awt.Insets(8, 0, 8, 0);
+        form.add(field, right);
+    }
+
+    private void styleDateChooser(com.toedter.calendar.JDateChooser chooser) {
+        chooser.setPreferredSize(new java.awt.Dimension(260, 34));
+        chooser.setBackground(INPUT_BG);
+        chooser.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        if (chooser.getDateEditor().getUiComponent() instanceof javax.swing.JTextField editor) {
+            editor.setUI(new javax.swing.plaf.basic.BasicTextFieldUI());   // keeps the dark background when disabled
+            editor.setBackground(INPUT_BG);
+            editor.setForeground(TEXT_LIGHT);
+            editor.setDisabledTextColor(TEXT_MUTED);
+            editor.setCaretColor(TEXT_LIGHT);
+            editor.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+            editor.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                    javax.swing.BorderFactory.createLineBorder(BORDER_COLOR),
+                    javax.swing.BorderFactory.createEmptyBorder(4, 10, 4, 8)));
+        }
+        com.mycompany.hotel_booking_system.utils.DarkInputs.fixDateChooser(chooser);
+    }
+
+    private void styleButton(javax.swing.JButton btn, java.awt.Color bg, java.awt.Color fg) {
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+        btn.setFocusPainted(false);
+        btn.setOpaque(true);
+        btn.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(9, 18, 9, 18));
+    }
+
+    // rooms in the dropdown show their nightly price on the right
+    private void installRoomPriceRenderer() {
+        cmbRoom.setRenderer(new javax.swing.ListCellRenderer<Room>() {
+            private final javax.swing.JPanel row = new javax.swing.JPanel(new java.awt.BorderLayout(12, 0));
+            private final javax.swing.JLabel name = new javax.swing.JLabel();
+            private final javax.swing.JLabel price = new javax.swing.JLabel();
+            private final javax.swing.JLabel empty = new javax.swing.JLabel();
+
+            {
+                row.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 10, 6, 10));
+                row.add(name, java.awt.BorderLayout.CENTER);
+                row.add(price, java.awt.BorderLayout.EAST);
+                name.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+                price.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+                empty.setOpaque(true);
+            }
+
+            @Override
+            public java.awt.Component getListCellRendererComponent(javax.swing.JList<? extends Room> list,
+                    Room room, int index, boolean isSelected, boolean cellHasFocus) {
+                if (room == null) {
+                    return empty;
+                }
+                boolean highlighted = isSelected && index >= 0;
+                boolean enabled = cmbRoom.isEnabled() || index >= 0;
+                row.setBackground(highlighted ? com.mycompany.hotel_booking_system.utils.DarkInputs.SELECTED_BG
+                        : com.mycompany.hotel_booking_system.utils.DarkInputs.INPUT_BG);
+                name.setText(room.toString());
+                name.setForeground(highlighted ? ACCENT_GOLD : (enabled ? TEXT_LIGHT : TEXT_MUTED));
+                price.setText(peso(room.getPrice()) + " / night");
+                price.setForeground(highlighted ? ACCENT_GOLD : TEXT_MUTED);
+                return row;
+            }
+        });
+    }
+
     public void onDiscard() {
+        if (isCompleted()) {   // read-only: nothing to discard
+            parent.showPanel(new reservationManagementPanel(parent));
+            return;
+        }
 
         int choice = javax.swing.JOptionPane.showConfirmDialog(
                 this,
@@ -428,7 +659,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         int roomId = selectedRoom.getRoomId();
         String status = cmbStatus.getSelectedItem().toString();
         double price = calculateTotalPrice(selectedRoom.getPrice());
-        lblTotalPrice.setText(String.format("₱%.2f", price));
+        lblTotalPrice.setText(peso(price));
 
         // a cancelled reservation holds no room, so only check the other statuses
         if (!"Cancelled".equalsIgnoreCase(status)

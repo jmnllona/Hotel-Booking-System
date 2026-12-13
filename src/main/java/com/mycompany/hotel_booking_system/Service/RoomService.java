@@ -42,9 +42,9 @@ public class RoomService {
             List<Room> loaded = gson.fromJson(json, listType);
             rooms = (loaded != null) ? loaded : new ArrayList<>();
             normalizeStatuses();
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IOException | RuntimeException e) {   // RuntimeException = bad JSON
             rooms = new ArrayList<>();
+            com.mycompany.hotel_booking_system.utils.DataFiles.reportUnreadable(filePath, e);
         }
     }
 

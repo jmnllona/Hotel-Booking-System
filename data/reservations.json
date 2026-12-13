@@ -18,24 +18,6 @@
     "status": "Completed"
   },
   {
-    "reservationId": 3,
-    "customerName": "Joe",
-    "roomId": 405,
-    "checkIn": "2026-11-28",
-    "checkOut": "2026-11-29",
-    "totalPrice": 5500.0,
-    "status": "Completed"
-  },
-  {
-    "reservationId": 4,
-    "customerName": "hello",
-    "roomId": 201,
-    "checkIn": "2026-11-30",
-    "checkOut": "2026-12-15",
-    "totalPrice": 37500.0,
-    "status": "Completed"
-  },
-  {
     "reservationId": 5,
     "customerName": "gehlle",
     "roomId": 103,
@@ -55,11 +37,47 @@
   },
   {
     "reservationId": 7,
-    "customerName": "assadasd",
+    "customerName": "asd",
     "roomId": 101,
     "checkIn": "2026-12-14",
-    "checkOut": "2026-12-31",
-    "totalPrice": 25500.0,
-    "status": "Pending"
+    "checkOut": "2026-12-15",
+    "totalPrice": 1500.0,
+    "status": "Completed"
+  },
+  {
+    "reservationId": 8,
+    "customerName": "ssdfsdfsdfds",
+    "roomId": 101,
+    "checkIn": "2026-12-14",
+    "checkOut": "2026-12-15",
+    "totalPrice": 1500.0,
+    "status": "Completed"
+  },
+  {
+    "reservationId": 9,
+    "customerName": "saddasasd",
+    "roomId": 101,
+    "checkIn": "2026-12-14",
+    "checkOut": "2026-12-15",
+    "totalPrice": 1500.0,
+    "status": "Cancelled"
+  },
+  {
+    "reservationId": 10,
+    "customerName": "hgffdgfgd",
+    "roomId": 103,
+    "checkIn": "2026-12-14",
+    "checkOut": "2026-12-15",
+    "totalPrice": 1500.0,
+    "status": "Completed"
+  },
+  {
+    "reservationId": 11,
+    "customerName": "fggffgg",
+    "roomId": 101,
+    "checkIn": "2026-12-14",
+    "checkOut": "2026-12-15",
+    "totalPrice": 1500.0,
+    "status": "Completed"
   }
 ]

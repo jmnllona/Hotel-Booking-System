@@ -159,8 +159,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
         this.parent = parent;
 
         cmbStatus.removeAllItems();
-        cmbStatus.addItem("Pending");
-        cmbStatus.addItem("Confirmed");
+        cmbStatus.addItem("Pending");   // every new booking starts as Pending; payment is marked on the Dashboard
 
         applyTheme();
 
@@ -219,7 +218,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
 
         JPanel card = new JPanel(new BorderLayout(0, 20));
         card.setBackground(CARD_BG);
-        card.setPreferredSize(new Dimension(540, 470));
+        card.setPreferredSize(new Dimension(540, 420));
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(2, 0, 0, 0, ACCENT_GOLD),
                 BorderFactory.createCompoundBorder(
@@ -257,7 +256,6 @@ public class reservationFormPanel extends javax.swing.JPanel {
         addFormRow(form, 1, jLabel4, dateCheckIn);
         addFormRow(form, 2, jLabel5, dateCheckOut);
         addFormRow(form, 3, jLabel3, cmbRoom);
-        addFormRow(form, 4, jLabel6, cmbStatus);
         addFormRow(form, 5, jLabel8, lblTotalPrice);
 
         // small "rate × nights" line under the total

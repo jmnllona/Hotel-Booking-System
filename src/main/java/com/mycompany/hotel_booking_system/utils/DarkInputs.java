@@ -145,7 +145,7 @@ public final class DarkInputs {
                 c.setForeground(comboBox.isEnabled() ? TEXT_LIGHT : TEXT_MUTED);
             }
             currentValuePane.paintComponent(g, c, comboBox,
-                    bounds.x, bounds.y, bounds.width, bounds.height, false);
+                    bounds.x, bounds.y, bounds.width, bounds.height, c instanceof javax.swing.JPanel);
         }
     }
 }
