@@ -437,7 +437,10 @@ public class updateReservationPanel extends javax.swing.JPanel {
         }
 
         Reservation updated = new Reservation(reservationId, customerName, roomId, checkInDate, checkOutDate, price, status);
-        reservationService.updateReservation(updated);
+        if (!reservationService.updateReservation(updated)) {
+            Toast.show(this, "Couldn't save changes. Check that data/reservations.json isn't open or read-only.", "Red");
+            return;
+        }
 
         Toast.show(this, "Reservation Updated!", "Green");
         parent.showPanel(new reservationManagementPanel(parent));

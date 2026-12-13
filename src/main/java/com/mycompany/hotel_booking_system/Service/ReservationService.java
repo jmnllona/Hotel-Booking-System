@@ -64,12 +64,34 @@ public class ReservationService {
     }
 
     /** Saves the current list of reservations to the JSON file. */
-    public void save() {
+    public boolean save() {
+        // temp file first, then swap in: a crash mid-write can't corrupt the real file
         try {
-            Files.writeString(filePath, gson.toJson(reservations, LIST_TYPE), StandardCharsets.UTF_8);
+            if (filePath.getParent() != null) {
+                Files.createDirectories(filePath.getParent());
+            }
+            Path tmp = filePath.resolveSibling(filePath.getFileName() + ".tmp");
+            Files.writeString(tmp, gson.toJson(reservations, LIST_TYPE), StandardCharsets.UTF_8);
+            Files.move(tmp, filePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (IOException e) {
             System.err.println("Failed to save reservations: " + e.getMessage());
+            load();   // roll back to what is actually on disk
+            return false;
         }
+    }
+
+    /** Reservations that still need the room (not Cancelled or Completed). */
+    public List<Reservation> getActiveReservationsForRoom(int roomId) {
+        List<Reservation> result = new ArrayList<>();
+        for (Reservation r : reservations) {
+            if (r.getRoomId() == roomId
+                    && !"Cancelled".equalsIgnoreCase(r.getStatus())
+                    && !"Completed".equalsIgnoreCase(r.getStatus())) {
+                result.add(r);
+            }
+        }
+        return result;
     }
 
     // ---------- Read ----------
@@ -131,8 +153,7 @@ public class ReservationService {
             return false;
         }
         reservations.add(reservation);
-        save();
-        return true;
+        return save();   // false if writing the file failed
     }
 
     /** Replaces the reservation with the same ID and saves. Returns false if not found. */
@@ -140,8 +161,7 @@ public class ReservationService {
         for (int i = 0; i < reservations.size(); i++) {
             if (reservations.get(i).getReservationId() == updated.getReservationId()) {
                 reservations.set(i, updated);
-                save();
-                return true;
+                return save();   // false if writing the file failed
             }
         }
         return false;
@@ -153,8 +173,7 @@ public class ReservationService {
             return false;
         }
         found.get().setStatus(newStatus);
-        save();
-        return true;
+        return save();   // false if writing the file failed
     }
 
     public boolean cancelReservation(int reservationId) {
@@ -163,10 +182,7 @@ public class ReservationService {
 
     public boolean deleteReservation(int reservationId) {
         boolean removed = reservations.removeIf(r -> r.getReservationId() == reservationId);
-        if (removed) {
-            save();
-        }
-        return removed;
+        return removed && save();   // false if not found or writing failed
     }
 
     // ---------- Availability ----------

@@ -30,7 +30,7 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
         cmbType.removeAllItems();
         cmbType.addItem("Single");
         cmbType.addItem("Double");
-        cmbType.addItem("Deluxed");
+        cmbType.addItem("Deluxe");
         cmbType.addItem("Suite");
 
         cmbStatus.removeAllItems();
@@ -44,16 +44,30 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
 
         // room ID
         IDlabel.setText(String.valueOf(room.getRoomId()));
-        //Type
-        cmbType.setSelectedItem(room.getRoomType());
-        // Status
-        cmbStatus.setSelectedItem(room.getStatus());
+        // Type and Status: keep the room's real value even if it isn't in the list,
+        // so saving never silently changes it to the first option
+        selectOrAdd(cmbType, room.getRoomType());
+        selectOrAdd(cmbStatus, room.getStatus());
 
         // price
         priceField.setText(
                 String.format("%.2f", room.getPrice())
         );
 
+    }
+
+    private void selectOrAdd(javax.swing.JComboBox<String> box, String value) {
+        if (value == null || value.isBlank()) {
+            return;
+        }
+        for (int i = 0; i < box.getItemCount(); i++) {
+            if (box.getItemAt(i).equalsIgnoreCase(value.trim())) {
+                box.setSelectedIndex(i);
+                return;
+            }
+        }
+        box.addItem(value);
+        box.setSelectedItem(value);
     }
 
     public void onDiscard() {
@@ -245,7 +259,10 @@ public class updateRoomFormPanel extends javax.swing.JPanel {
 
         Room updated = new Room(roomID, type, price, status);
 
-        roomService.updateRoom(updated);
+        if (!roomService.updateRoom(updated)) {
+            Toast.show(this, "Couldn't save changes. Check that data/rooms.json isn't open or read-only.", "Red");
+            return;
+        }
 
         Toast.show(this, "Room Updated!", "Green");
         parent.showPanel(new roomManagementPanel(parent));

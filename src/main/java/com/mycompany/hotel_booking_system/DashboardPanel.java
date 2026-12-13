@@ -8,8 +8,22 @@ import com.mycompany.hotel_booking_system.Service.ReservationService;
 import com.mycompany.hotel_booking_system.Service.RoomService;
 import com.mycompany.hotel_booking_system.models.Reservation;
 import com.mycompany.hotel_booking_system.models.Room;
-import java.time.LocalDate;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import java.text.DecimalFormat;
 import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 
 /**
  *
@@ -17,8 +31,16 @@ import java.util.List;
  */
 public class DashboardPanel extends javax.swing.JPanel {
 
-    
-    
+    private static final Color CONTENT_BG = new Color(24, 29, 54);
+    private static final Color CARD_BG = new Color(36, 42, 74);
+    private static final Color CARD_BORDER = new Color(58, 67, 110);
+    private static final Color SUBTLE_LINE = new Color(76, 87, 136);
+    private static final Color SOFT_TEAL = new Color(134, 206, 196);
+    private static final Color WARM_GOLD = new Color(234, 197, 94);
+    private static final Color TEXT_LIGHT = new Color(241, 245, 249);
+    private static final Color TEXT_MUTED = new Color(172, 182, 208);
+    private static final DecimalFormat PESO = new DecimalFormat("#,##0.00");
+
     private MainFrame parent;
     private RoomService roomService;
     private ReservationService reservationService;
@@ -26,17 +48,126 @@ public class DashboardPanel extends javax.swing.JPanel {
     /**
      * Creates new form DashboardPanell
      */
-    public DashboardPanel(MainFrame parent
-    ) {
+    public DashboardPanel(MainFrame parent) {
         initComponents();
-                this.parent = parent;
+        this.parent = parent;
+        jLabel3.setText("Total Checked-In");
         jLabel4.setText("Total Check-Outs");
+        applyTheme();
         refreshDashboard();
     }
-    
-    
-    
-    
+
+    private void applyTheme() {
+        setBackground(CONTENT_BG);
+        removeAll();
+        setLayout(new GridBagLayout());
+
+        JPanel wrapper = new JPanel();
+        wrapper.setOpaque(false);
+        wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));
+
+        JLabel heading = new JLabel("Dashboard Overview");
+        heading.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        heading.setForeground(TEXT_LIGHT);
+        heading.setAlignmentX(LEFT_ALIGNMENT);
+        wrapper.add(heading);
+        wrapper.add(Box.createVerticalStrut(20));
+
+        styleCenteredStatCard(jPanel1, jLabel1, lblRoomCount, SUBTLE_LINE, TEXT_LIGHT, 28);
+        styleCenteredStatCard(jPanel6, jLabel5, lblReservationsCount, SUBTLE_LINE, TEXT_LIGHT, 28);
+        styleCenteredStatCard(jPanel7, jLabel7, lblAvailableRooms, SOFT_TEAL, SOFT_TEAL, 28);
+
+        JPanel topRow = new JPanel(new GridLayout(1, 3, 14, 0));
+        topRow.setOpaque(false);
+        topRow.setAlignmentX(LEFT_ALIGNMENT);
+        topRow.setPreferredSize(new Dimension(0, 120));
+        topRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
+        topRow.add(jPanel1);
+        topRow.add(jPanel6);
+        topRow.add(jPanel7);
+        wrapper.add(topRow);
+        wrapper.add(Box.createVerticalStrut(14));
+
+        styleCenteredStatCard(jPanel9, jLabel8, lblTotalRevenue, WARM_GOLD, WARM_GOLD, 32);
+        jPanel9.setAlignmentX(LEFT_ALIGNMENT);
+        jPanel9.setPreferredSize(new Dimension(0, 130));
+        jPanel9.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
+        wrapper.add(jPanel9);
+        wrapper.add(Box.createVerticalStrut(14));
+
+        styleRowCard(jPanel5, jLabel3, lblTotalCheckInsToday, TEXT_LIGHT);
+        styleRowCard(jPanel10, jLabel4, lblTotalCheckOutsToday, TEXT_LIGHT);
+        jPanel5.setAlignmentX(LEFT_ALIGNMENT);
+        jPanel10.setAlignmentX(LEFT_ALIGNMENT);
+        for (JPanel rowCard : new JPanel[]{jPanel5, jPanel10}) {
+            rowCard.setPreferredSize(new Dimension(0, 60));
+            rowCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
+        }
+        wrapper.add(jPanel5);
+        wrapper.add(Box.createVerticalStrut(10));
+        wrapper.add(jPanel10);
+
+        // fill the width and sit at the top, like the other pages
+        // (it used to be a fixed 620x410 box floating in the middle)
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(18, 20, 20, 20);
+        gbc.weightx = 1.0;
+        gbc.weighty = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.NORTH;
+        add(wrapper, gbc);
+
+        revalidate();
+        repaint();
+    }
+
+    private void styleCenteredStatCard(JPanel card, JLabel title, JLabel value,
+            Color topLine, Color valueColor, int valueSize) {
+        card.removeAll();
+        card.setBackground(CARD_BG);
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(2, 0, 0, 0, topLine),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(CARD_BORDER),
+                        BorderFactory.createEmptyBorder(16, 20, 16, 20))));
+
+        title.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        title.setForeground(TEXT_MUTED);
+        title.setHorizontalAlignment(SwingConstants.CENTER);
+        title.setAlignmentX(CENTER_ALIGNMENT);
+
+        value.setFont(new Font("Segoe UI", Font.BOLD, valueSize));
+        value.setForeground(valueColor);
+        value.setHorizontalAlignment(SwingConstants.CENTER);
+        value.setAlignmentX(CENTER_ALIGNMENT);
+
+        card.add(Box.createVerticalGlue());
+        card.add(title);
+        card.add(Box.createVerticalStrut(6));
+        card.add(value);
+        card.add(Box.createVerticalGlue());
+    }
+
+    private void styleRowCard(JPanel card, JLabel title, JLabel value, Color valueColor) {
+        card.removeAll();
+        card.setBackground(CARD_BG);
+        card.setLayout(new BorderLayout());
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(CARD_BORDER),
+                BorderFactory.createEmptyBorder(12, 20, 12, 20)));
+
+        title.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        title.setForeground(TEXT_LIGHT);
+
+        value.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        value.setForeground(valueColor);
+
+        card.add(title, BorderLayout.WEST);
+        card.add(value, BorderLayout.EAST);
+    }
+
     public final void refreshDashboard() {
         this.roomService = new RoomService("data/rooms.json");
         this.reservationService = new ReservationService("data/reservations.json");
@@ -63,13 +194,10 @@ public class DashboardPanel extends javax.swing.JPanel {
         double revenue = reservations.stream()
                 .mapToDouble(Reservation::getTotalPrice).sum();
 
-        String today = LocalDate.now().toString();
-
         long checkInsToday = reservations.stream()
                 .filter(r -> {
                     String s = r.getStatus() == null ? "" : r.getStatus().trim().toLowerCase();
-                    boolean isCheckedIn = s.equals("checked-in") || s.equals("checked in");
-                    return isCheckedIn && today.equals(r.getCheckIn());
+                    return s.equals("checked-in") || s.equals("checked in");
                 })
                 .count();
 
@@ -85,10 +213,8 @@ public class DashboardPanel extends javax.swing.JPanel {
         lblAvailableRooms.setText(String.valueOf(available));
         lblTotalCheckInsToday.setText(String.valueOf(checkInsToday));
         lblTotalCheckOutsToday.setText(String.valueOf(totalCheckOuts));
-        lblTotalRevenue.setText("\u20B1" + String.format("%.2f", revenue));
+        lblTotalRevenue.setText("\u20B1" + PESO.format(revenue));
     }
-
-    
 
     /**
      * This method is called from within the constructor to initialize the form.

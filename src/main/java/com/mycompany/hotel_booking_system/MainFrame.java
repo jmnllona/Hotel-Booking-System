@@ -7,6 +7,13 @@ package com.mycompany.hotel_booking_system;
 import com.mycompany.hotel_booking_system.room_panels.roomManagementPanel;
 import com.mycompany.hotel_booking_system.reservation_panels.reservationManagementPanel;
 import com.mycompany.hotel_booking_system.utils.OptionPaneStyler;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
 
 /**
  *
@@ -16,12 +23,28 @@ public class MainFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
+    private static final Color SIDEBAR_BG = new Color(36, 42, 74);
+    private static final Color CONTENT_BG = new Color(24, 29, 54);
+    private static final Color BTN_IDLE = new Color(50, 58, 96);
+    private static final Color BTN_HOVER = new Color(64, 74, 120);
+    private static final Color BTN_ACTIVE = new Color(72, 83, 134);
+    private static final Color ACCENT_YELLOW = new Color(250, 204, 21);
+    private static final Color TEXT_LIGHT = new Color(241, 245, 249);
+    private static final Color TEXT_MUTED = new Color(180, 190, 215);
+
+    private JButton activeButton;
+
     /**
      * Creates new form NewJFrame
      */
     public MainFrame() {
         OptionPaneStyler.install();
         initComponents();
+        setTitle("AceStay — Admin Portal");
+        setMinimumSize(new java.awt.Dimension(1020, 620));
+        setLocationRelativeTo(null);
+        addBrand();
+        setActiveButton(jButton1);
         showPanel(new DashboardPanel(this));
     }
 
@@ -127,6 +150,107 @@ public class MainFrame extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void addBrand() {
+        jPanel3.setBackground(CONTENT_BG);
+        jPanel2.setBackground(SIDEBAR_BG);
+        jPanel2.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(55, 63, 102)));
+        contentPanel.setBackground(CONTENT_BG);
+
+        javax.swing.JLabel brand = new javax.swing.JLabel("ACESTAY");
+        brand.setFont(new Font("Segoe UI Black", Font.BOLD, 30));
+        brand.setForeground(ACCENT_YELLOW);
+        brand.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+
+        jLabel1.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        jLabel1.setForeground(TEXT_MUTED);
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+
+        styleNavButton(jButton1);
+        styleNavButton(jButton3);
+        styleNavButton(jButton2);
+
+        jPanel2.removeAll();
+        javax.swing.GroupLayout l = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(l);
+
+        l.setHorizontalGroup(
+            l.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addGroup(l.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(brand, javax.swing.GroupLayout.DEFAULT_SIZE, 224, Short.MAX_VALUE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 224, Short.MAX_VALUE)
+                    .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, 224, Short.MAX_VALUE)
+                    .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, 224, Short.MAX_VALUE)
+                    .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, 224, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+        );
+        l.setVerticalGroup(
+            l.createSequentialGroup()
+                .addGap(52, 52, 52)
+                .addComponent(brand, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(28, 28, 28)
+                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(180, Short.MAX_VALUE)
+        );
+        jPanel2.revalidate();
+        jPanel2.repaint();
+
+        // sidebar flush against the content: no gap/seam between them
+        jPanel3.removeAll();
+        jPanel3.setLayout(new java.awt.BorderLayout());
+        jPanel3.add(jPanel2, java.awt.BorderLayout.WEST);
+        jPanel3.add(contentPanel, java.awt.BorderLayout.CENTER);
+        jPanel3.revalidate();
+        jPanel3.repaint();
+    }
+
+    private void styleNavButton(JButton btn) {
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btn.setForeground(TEXT_LIGHT);
+        btn.setBackground(BTN_IDLE);
+        btn.setFocusPainted(false);
+        btn.setContentAreaFilled(true);
+        btn.setOpaque(true);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 12));
+        btn.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+
+        btn.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (btn != activeButton) {
+                    btn.setBackground(BTN_HOVER);
+                }
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                if (btn != activeButton) {
+                    btn.setBackground(BTN_IDLE);
+                }
+            }
+        });
+    }
+
+    private void setActiveButton(JButton selected) {
+        activeButton = selected;
+        for (JButton btn : new JButton[]{jButton1, jButton2, jButton3}) {
+            boolean isActive = (btn == selected);
+            btn.setBackground(isActive ? BTN_ACTIVE : BTN_IDLE);
+            btn.setForeground(isActive ? ACCENT_YELLOW : TEXT_LIGHT);
+            btn.setBorder(isActive
+                ? BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 4, 0, 0, ACCENT_YELLOW),
+                    BorderFactory.createEmptyBorder(0, 12, 0, 12))
+                : BorderFactory.createEmptyBorder(0, 16, 0, 12));
+        }
+    }
+
     public void showPanel(javax.swing.JPanel panel) {
         contentPanel.removeAll();
         contentPanel.setLayout(new java.awt.BorderLayout());
@@ -136,26 +260,24 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        showPanel(new DashboardPanel(this)); // TODO add your handling code here:
+        setActiveButton(jButton1);
+        showPanel(new DashboardPanel(this));
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        showPanel(new roomManagementPanel(this)); // TODO add your handling code here:
+        setActiveButton(jButton2);
+        showPanel(new roomManagementPanel(this));
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        showPanel(new reservationManagementPanel(this)); // TODO add your handling code here:
+        setActiveButton(jButton3);
+        showPanel(new reservationManagementPanel(this));
     }//GEN-LAST:event_jButton3ActionPerformed
 
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -166,9 +288,7 @@ public class MainFrame extends javax.swing.JFrame {
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
             logger.log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
 
-        /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
     }
 

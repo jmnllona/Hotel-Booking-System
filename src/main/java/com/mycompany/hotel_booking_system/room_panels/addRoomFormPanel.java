@@ -7,12 +7,38 @@ import com.mycompany.hotel_booking_system.MainFrame;
 import com.mycompany.hotel_booking_system.models.Room;
 import com.mycompany.hotel_booking_system.Service.RoomService;
 import com.mycompany.hotel_booking_system.utils.Toast;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 
 /**
  *
  * @author jeral
  */
 public class addRoomFormPanel extends javax.swing.JPanel {
+
+    private static final Color CONTENT_BG = new Color(24, 29, 54);
+    private static final Color CARD_BG = new Color(36, 42, 74);
+    private static final Color INPUT_BG = new Color(26, 31, 58);
+    private static final Color BORDER_COLOR = new Color(58, 67, 110);
+    private static final Color ACCENT_GOLD = new Color(234, 197, 94);
+    private static final Color DARK_TEXT = new Color(19, 23, 44);
+    private static final Color TEXT_LIGHT = new Color(241, 245, 249);
+    private static final Color TEXT_MUTED = new Color(172, 182, 208);
+
     public final MainFrame parent;
     public final RoomService roomService = new RoomService("data/rooms.json");
 
@@ -23,18 +49,141 @@ public class addRoomFormPanel extends javax.swing.JPanel {
         initComponents();
         this.parent = parent;
 
-        int nextRowNumber = roomService.getAllRooms().size() + 1;
-        IDlabel.setText(String.format("%03d", nextRowNumber));
+        // show the real ID the room will be saved with
+        IDlabel.setText(String.valueOf(roomService.generateNextId()));
 
         cmbType.removeAllItems();
         cmbType.addItem("Single");
         cmbType.addItem("Double");
-        cmbType.addItem("Deluxed");
+        cmbType.addItem("Deluxe");
         cmbType.addItem("Suite");
 
         cmbStatus.removeAllItems();
         cmbStatus.addItem("Available");
         cmbStatus.addItem("Maintenance");
+
+        applyTheme();
+    }
+
+    // same card style as reservationFormPanel
+    private void applyTheme() {
+        removeAll();
+        setBackground(CONTENT_BG);
+        setLayout(new GridBagLayout());
+
+        JPanel card = new JPanel(new BorderLayout(0, 20));
+        card.setBackground(CARD_BG);
+        card.setPreferredSize(new Dimension(480, 360));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(2, 0, 0, 0, ACCENT_GOLD),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER_COLOR),
+                        BorderFactory.createEmptyBorder(24, 28, 24, 28))));
+
+        jLabel1.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        jLabel1.setForeground(TEXT_LIGHT);
+        jLabel1.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR),
+                BorderFactory.createEmptyBorder(0, 0, 12, 0)));
+        card.add(jLabel1, BorderLayout.NORTH);
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
+
+        jLabel7.setText("Room #");
+        jLabel2.setText("Type");
+        jLabel8.setText("Price");
+        jLabel6.setText("Status");
+
+        IDlabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        IDlabel.setForeground(ACCENT_GOLD);
+
+        styleComboBox(cmbType);
+        styleComboBox(cmbStatus);
+        styleTextField(priceField);
+
+        // peso sign sits inside the price box, on the left
+        jLabel4.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        jLabel4.setForeground(TEXT_MUTED);
+        jLabel4.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
+        priceField.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 10));
+        JPanel priceBox = new JPanel(new BorderLayout());
+        priceBox.setBackground(INPUT_BG);
+        priceBox.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
+        priceBox.add(jLabel4, BorderLayout.WEST);
+        priceBox.add(priceField, BorderLayout.CENTER);
+
+        addFormRow(form, 0, jLabel7, IDlabel);
+        addFormRow(form, 1, jLabel2, cmbType);
+        addFormRow(form, 2, jLabel8, priceBox);
+        addFormRow(form, 3, jLabel6, cmbStatus);
+
+        // push rows to the top of the card
+        GridBagConstraints filler = new GridBagConstraints();
+        filler.gridy = 4;
+        filler.weighty = 1.0;
+        form.add(javax.swing.Box.createVerticalGlue(), filler);
+
+        card.add(form, BorderLayout.CENTER);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        actions.setOpaque(false);
+        resetFormButton.setText("Discard");
+        styleButton(resetFormButton, new Color(54, 63, 102), TEXT_LIGHT);
+        styleButton(saveButton, ACCENT_GOLD, DARK_TEXT);
+        actions.add(resetFormButton);
+        actions.add(saveButton);
+        card.add(actions, BorderLayout.SOUTH);
+
+        GridBagConstraints outer = new GridBagConstraints();
+        outer.insets = new Insets(20, 24, 20, 24);
+        add(card, outer);
+
+        revalidate();
+        repaint();
+    }
+
+    private void addFormRow(JPanel form, int row, JLabel label, JComponent field) {
+        label.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        label.setForeground(TEXT_MUTED);
+
+        GridBagConstraints left = new GridBagConstraints();
+        left.gridx = 0;
+        left.gridy = row;
+        left.anchor = GridBagConstraints.WEST;
+        left.insets = new Insets(8, 0, 8, 18);
+        form.add(label, left);
+
+        GridBagConstraints right = new GridBagConstraints();
+        right.gridx = 1;
+        right.gridy = row;
+        right.weightx = 1.0;
+        right.fill = GridBagConstraints.HORIZONTAL;
+        right.insets = new Insets(8, 0, 8, 0);
+        form.add(field, right);
+    }
+
+    private void styleTextField(JTextField field) {
+        field.setPreferredSize(new Dimension(240, 34));
+        field.setBackground(INPUT_BG);
+        field.setForeground(TEXT_LIGHT);
+        field.setCaretColor(TEXT_LIGHT);
+        field.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+    }
+
+    private void styleComboBox(JComboBox<?> box) {
+        com.mycompany.hotel_booking_system.utils.DarkInputs.styleComboBox(box, null);
+        box.setPreferredSize(new Dimension(240, 34));
+    }
+
+    private void styleButton(JButton btn, Color bg, Color fg) {
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btn.setFocusPainted(false);
+        btn.setOpaque(true);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(9, 18, 9, 18));
     }
 
     public void onDiscard() {
@@ -58,7 +207,12 @@ public class addRoomFormPanel extends javax.swing.JPanel {
             return "Enter Price.";
         }
 
-        double price = Double.parseDouble(priceField.getText());
+        double price;
+        try {
+            price = Double.parseDouble(priceField.getText().trim().replace(",", ""));
+        } catch (NumberFormatException e) {
+            return "Price must be a number.";
+        }
 
         if (price < 500) {
             return "Price must not go any lower than 500!";
@@ -214,11 +368,14 @@ public class addRoomFormPanel extends javax.swing.JPanel {
         int roomID = roomService.generateNextId();
         String type = cmbType.getSelectedItem().toString();
         String status = cmbStatus.getSelectedItem().toString();
-        double price = Double.parseDouble(priceField.getText());
+        double price = Double.parseDouble(priceField.getText().trim().replace(",", ""));
 
         Room room = new Room(roomID, type, price, status);
 
-        roomService.addRoom(room);
+        if (!roomService.addRoom(room)) {
+            Toast.show(this, "Couldn't save the room. Check that data/rooms.json isn't open or read-only.", "Red");
+            return;
+        }
 
         Toast.show(this, "Room Created!", "Green");
         parent.showPanel(new roomManagementPanel(parent));

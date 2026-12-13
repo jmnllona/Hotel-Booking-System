@@ -33,7 +33,7 @@
     "checkIn": "2026-11-30",
     "checkOut": "2026-12-15",
     "totalPrice": 37500.0,
-    "status": "Confirmed"
+    "status": "Completed"
   },
   {
     "reservationId": 5,
@@ -42,7 +42,7 @@
     "checkIn": "2026-11-29",
     "checkOut": "2026-11-30",
     "totalPrice": 1500.0,
-    "status": "Confirmed"
+    "status": "Completed"
   },
   {
     "reservationId": 6,
@@ -51,6 +51,15 @@
     "checkIn": "2026-11-29",
     "checkOut": "2026-11-30",
     "totalPrice": 1500.0,
+    "status": "Completed"
+  },
+  {
+    "reservationId": 7,
+    "customerName": "assadasd",
+    "roomId": 101,
+    "checkIn": "2026-12-14",
+    "checkOut": "2026-12-31",
+    "totalPrice": 25500.0,
     "status": "Pending"
   }
 ]

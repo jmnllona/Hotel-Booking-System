@@ -60,11 +60,24 @@ public class RoomService {
     }
 
     // Save to file
-    public void save() {
+    /**
+     * Writes all rooms to the file. Returns false if it failed; in that case the
+     * in-memory list is reloaded from disk so the app never shows unsaved changes.
+     * Writes to a temp file first so a crash mid-write can't corrupt rooms.json.
+     */
+    public boolean save() {
         try {
-            Files.writeString(filePath, gson.toJson(rooms, listType));
+            if (filePath.getParent() != null) {
+                Files.createDirectories(filePath.getParent());
+            }
+            Path tmp = filePath.resolveSibling(filePath.getFileName() + ".tmp");
+            Files.writeString(tmp, gson.toJson(rooms, listType));
+            Files.move(tmp, filePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Failed to save rooms: " + e.getMessage());
+            load();   // roll back to what is actually on disk
+            return false;
         }
     }
 
@@ -90,8 +103,7 @@ public class RoomService {
             return false; // duplicate id
         }
         rooms.add(room);
-        save();
-        return true;
+        return save();   // false if writing the file failed
     }
 
     public boolean updateStatus(int id, String newStatus) {
@@ -100,8 +112,7 @@ public class RoomService {
             return false;
         }
         room.get().setStatus(newStatus);
-        save();
-        return true;
+        return save();   // false if writing the file failed
     }
 
     public boolean updateRoom(Room r) {
@@ -114,22 +125,28 @@ public class RoomService {
         room.get().setPrice(r.getPrice());
         room.get().setStatus(r.getStatus());
 
-        save();
-        return true;
+        return save();   // false if writing the file failed
     }
 
     public boolean deleteRoom(int id) {
         boolean removed = rooms.removeIf(r -> r.getRoomId() == id);
-        if (removed) {
-            save();
-        }
-        return removed;
+        return removed && save();   // false if not found or writing failed
     }
 
+    /**
+     * Next room number: one higher than any room that exists OR that any
+     * reservation (past or present) points at. That way a deleted room's
+     * number is never handed out again, so old bookings can't attach
+     * themselves to a brand-new room.
+     */
     public int generateNextId() {
         int max = 0;
         for (Room r : rooms) {
             max = Math.max(max, r.getRoomId());
+        }
+        for (com.mycompany.hotel_booking_system.models.Reservation res
+                : new ReservationService().getAllReservations()) {
+            max = Math.max(max, res.getRoomId());
         }
         return max + 1;
     }

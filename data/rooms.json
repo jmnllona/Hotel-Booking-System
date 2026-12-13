@@ -3,7 +3,7 @@
     "roomId": 101,
     "roomType": "Single",
     "price": 1500.0,
-    "status": "Maintenance"
+    "status": "Available"
   },
   {
     "roomId": 102,

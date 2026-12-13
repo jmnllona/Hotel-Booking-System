@@ -5,10 +5,14 @@
 package com.mycompany.hotel_booking_system.reservation_panels;
 
 import com.mycompany.hotel_booking_system.MainFrame;
+import com.mycompany.hotel_booking_system.utils.Toast;
 import com.mycompany.hotel_booking_system.Service.ReservationService;
 import com.mycompany.hotel_booking_system.models.Reservation;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -18,11 +22,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.swing.BorderFactory;
 import javax.swing.Icon;
+import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
 /**
  *
@@ -30,11 +38,22 @@ import javax.swing.table.DefaultTableModel;
  */
 public class reservationsTablePanel extends javax.swing.JPanel {
 
-    private static final Color PENDING_COLOR = new Color(230, 175, 0);
-    private static final Color CONFIRMED_COLOR = new Color(0, 153, 51);
-    private static final Color CANCELLED_COLOR = new Color(204, 0, 0);
-    private static final Color CHECKED_IN_COLOR = new Color(0, 153, 51);
-    private static final Color COMPLETED_COLOR = new Color(0, 102, 204);
+    private static final Color CONTENT_BG = new Color(24, 29, 54);
+    private static final Color ROW_EVEN = new Color(36, 42, 74);
+    private static final Color ROW_ODD = new Color(43, 50, 86);
+    private static final Color ROW_SELECTED = new Color(72, 83, 134);
+    private static final Color HEADER_BG = new Color(19, 23, 44);
+    private static final Color BORDER_COLOR = new Color(58, 67, 110);
+    private static final Color ACCENT_YELLOW = new Color(250, 204, 21);
+    private static final Color TEXT_LIGHT = new Color(241, 245, 249);
+    private static final Color TEXT_MUTED = new Color(180, 190, 215);
+    private static final String DEFAULT_SELECTION_TEXT = "Select a row to edit/delete";
+
+    private static final Color PENDING_COLOR = new Color(250, 204, 21);
+    private static final Color CONFIRMED_COLOR = new Color(74, 222, 128);
+    private static final Color CANCELLED_COLOR = new Color(248, 113, 113);
+    private static final Color CHECKED_IN_COLOR = new Color(74, 222, 128);
+    private static final Color COMPLETED_COLOR = new Color(56, 189, 248);
 
     private final ReservationService reservationService = new ReservationService("data/reservations.json");
     private final MainFrame parent;
@@ -50,6 +69,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
 
         this.parent = parent;
 
+        applyTheme();
         centerAlignAllColumns();
         initStatusRenderer();
         initSelectionBar();
@@ -57,10 +77,110 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         refreshTable();
     }
 
+    private void applyTheme() {
+        setBackground(CONTENT_BG);
+        jPanel1.setBackground(CONTENT_BG);
+        jPanel2.setBackground(CONTENT_BG);
+        selectionBar.setBackground(CONTENT_BG);
+
+        lblSelected.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        lblSelected.setForeground(TEXT_MUTED);
+        lblTotalReservations.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lblTotalReservations.setForeground(ACCENT_YELLOW);
+
+        checkOutBtn.setText("Check-Out");
+        styleActionButton(checkInBtn, new Color(22, 163, 74), Color.WHITE);
+        styleActionButton(checkOutBtn, new Color(2, 132, 199), Color.WHITE);
+        styleActionButton(btnEdit, new Color(72, 83, 134), TEXT_LIGHT);
+        styleActionButton(btnDelete, new Color(185, 28, 28), Color.WHITE);
+        styleActionButton(btnDeleteAll, new Color(127, 29, 29), Color.WHITE);
+
+        jScrollPane1.setBackground(CONTENT_BG);
+        jScrollPane1.getViewport().setBackground(CONTENT_BG);
+        jScrollPane1.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
+
+        // stretch to fill the window (the designer layout had a fixed 748x444 size,
+        // which left the table floating in the middle when maximized)
+        removeAll();
+        setLayout(new java.awt.BorderLayout(0, 8));
+        add(jPanel2, java.awt.BorderLayout.NORTH);
+        add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        reservationTable.getColumnModel().getColumn(4).setHeaderValue("Check-Out");
+        reservationTable.setBackground(ROW_EVEN);
+        reservationTable.setForeground(TEXT_LIGHT);
+        reservationTable.setSelectionBackground(ROW_SELECTED);
+        reservationTable.setSelectionForeground(ACCENT_YELLOW);
+        reservationTable.setGridColor(BORDER_COLOR);
+        reservationTable.setRowHeight(32);
+        reservationTable.setIntercellSpacing(new Dimension(0, 1));
+        reservationTable.setShowHorizontalLines(true);
+        reservationTable.setShowVerticalLines(false);
+        reservationTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+
+        JTableHeader header = reservationTable.getTableHeader();
+        header.setReorderingAllowed(false);
+        header.setPreferredSize(new Dimension(header.getWidth(), 36));
+        header.setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                JLabel label = (JLabel) super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+                label.setBackground(HEADER_BG);
+                label.setForeground(TEXT_MUTED);
+                label.setFont(new Font("Segoe UI", Font.BOLD, 12));
+                label.setOpaque(true);
+                if (column == 5) {
+                    label.setHorizontalAlignment(SwingConstants.RIGHT);
+                    label.setBorder(BorderFactory.createCompoundBorder(
+                            BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR),
+                            BorderFactory.createEmptyBorder(0, 0, 0, 24)));
+                } else {
+                    label.setHorizontalAlignment(SwingConstants.CENTER);
+                    label.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR));
+                }
+                return label;
+            }
+        });
+    }
+
+    private void styleActionButton(JButton btn, Color bg, Color fg) {
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btn.setFocusPainted(false);
+        btn.setOpaque(true);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
+    }
+
     // ---------- center align ALL columns ----------
     private void centerAlignAllColumns() {
-        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
-        centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                JLabel label = (JLabel) super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+                if (column == 5) {
+                    // Total Price: right-aligned so the digits line up
+                    label.setHorizontalAlignment(SwingConstants.RIGHT);
+                    label.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 24));
+                } else {
+                    label.setHorizontalAlignment(SwingConstants.CENTER);
+                    label.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+                }
+                if (isSelected) {
+                    label.setBackground(ROW_SELECTED);
+                    label.setForeground(ACCENT_YELLOW);
+                } else {
+                    label.setBackground(row % 2 == 0 ? ROW_EVEN : ROW_ODD);
+                    label.setForeground(TEXT_LIGHT);
+                }
+                return label;
+            }
+        };
         for (int i = 0; i < reservationTable.getColumnCount(); i++) {
             reservationTable.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
         }
@@ -75,6 +195,13 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                     boolean isSelected, boolean hasFocus, int row, int column) {
                 super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
                 setHorizontalAlignment(SwingConstants.CENTER);
+                if (isSelected) {
+                    setBackground(ROW_SELECTED);
+                    setForeground(ACCENT_YELLOW);
+                } else {
+                    setBackground(row % 2 == 0 ? ROW_EVEN : ROW_ODD);
+                    setForeground(TEXT_LIGHT);
+                }
 
                 String status = Objects.toString(value, "");
                 Color dotColor = getStatusColor(status);
@@ -172,6 +299,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
             }
             selectedReservation = sr.get();
 
+            lblSelected.setForeground(TEXT_LIGHT);
             lblSelected.setText("Selected: Reservation #" + String.format("%03d", selectedReservation.getReservationId())
                     + " - " + selectedReservation.getCustomerName());
             selectionBar.setVisible(true);
@@ -181,7 +309,8 @@ public class reservationsTablePanel extends javax.swing.JPanel {
 
     private void clearSelection() {
         selectedReservation = null;
-        lblSelected.setText("No reservation selected");
+        lblSelected.setForeground(TEXT_MUTED);
+        lblSelected.setText(DEFAULT_SELECTION_TEXT);
         selectionBar.setVisible(false);
         updateCheckButtons();
     }
@@ -213,7 +342,9 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         confirmAction("Confirm Delete",
                 "Delete " + selectedLabel() + "?\nThis cannot be undone.",
                 () -> {
-                    reservationService.deleteReservation(selectedReservation.getReservationId());
+                    if (!reservationService.deleteReservation(selectedReservation.getReservationId())) {
+                        Toast.show(this, "Couldn't delete: saving to reservations.json failed.", "Red");
+                    }
                     clearSelection();
                     refreshTable();
                 });
@@ -228,8 +359,14 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         confirmAction("Confirm Delete All",
                 "Delete ALL " + all.size() + " reservations?\nThis cannot be undone.",
                 () -> {
+                    int failed = 0;
                     for (Reservation r : all) {
-                        reservationService.deleteReservation(r.getReservationId());
+                        if (!reservationService.deleteReservation(r.getReservationId())) {
+                            failed++;
+                        }
+                    }
+                    if (failed > 0) {
+                        Toast.show(this, failed + " reservation(s) couldn't be deleted: saving failed.", "Red");
                     }
                     clearSelection();
                     refreshTable();
@@ -269,7 +406,9 @@ public class reservationsTablePanel extends javax.swing.JPanel {
             return;
         }
         selectedReservation.setStatus(newStatus);
-        reservationService.updateReservation(selectedReservation);
+        if (!reservationService.updateReservation(selectedReservation)) {
+            Toast.show(this, "Couldn't update status: saving to reservations.json failed.", "Red");
+        }
         clearSelection();
         refreshTable();
     }
