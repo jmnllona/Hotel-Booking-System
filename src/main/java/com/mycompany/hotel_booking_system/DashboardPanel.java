@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package com.mycompany.hotel_booking_system;
 
 import com.mycompany.hotel_booking_system.Service.ReservationService;
@@ -25,14 +21,10 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-/**
- *
- * @author jeral
- */
 public class DashboardPanel extends javax.swing.JPanel {
 
     private static final Color CONTENT_BG = new Color(24, 29, 54);
-    private static final Color CARD_BG = new Color(40, 47, 82);   // a bit lighter than the page so cards stand out
+    private static final Color CARD_BG = new Color(40, 47, 82);
     private static final Color CARD_BORDER = new Color(58, 67, 110);
     private static final Color SUBTLE_LINE = new Color(76, 87, 136);
     private static final Color SOFT_TEAL = new Color(134, 206, 196);
@@ -45,9 +37,6 @@ public class DashboardPanel extends javax.swing.JPanel {
     private RoomService roomService;
     private ReservationService reservationService;
 
-    /**
-     * Creates new form DashboardPanell
-     */
     public DashboardPanel(MainFrame parent) {
         initComponents();
         this.parent = parent;
@@ -57,7 +46,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         refreshDashboard();
     }
 
-    // ---- labels created in code (the designer ones are reused where they fit) ----
     private final JLabel lblDate = new JLabel();
     private final JLabel lblOccupiedTitle = new JLabel("Booked Tonight");
     private final JLabel lblOccupied = new JLabel("0");
@@ -77,7 +65,7 @@ public class DashboardPanel extends javax.swing.JPanel {
     private final javax.swing.JTable upcomingTable = new javax.swing.JTable(upcomingModel);
     private final JLabel lblUpcomingEmpty = new JLabel("No upcoming reservations.", SwingConstants.CENTER);
     private final JPanel upcomingBody = new JPanel(new java.awt.CardLayout());
-    // reservation behind each row of the upcoming table (same order)
+
     private final java.util.List<Reservation> upcomingRows = new java.util.ArrayList<>();
     private static final int ACTION_COL = 6;
 
@@ -86,18 +74,17 @@ public class DashboardPanel extends javax.swing.JPanel {
     private static final Color HEADER_BG = new Color(19, 23, 44);
     private static final Color SOFT_BLUE = new Color(125, 175, 245);
     private static final Color SOFT_GREEN = new Color(134, 239, 172);
-    // one colour per meaning, reused in the Today dots
-    private static final Color C_ROOMS = new Color(203, 213, 225);       // neutral: all rooms
-    private static final Color C_FREE = new Color(74, 222, 128);         // green: free
-    private static final Color C_OCCUPIED = new Color(96, 165, 250);     // blue: occupied / in house
-    private static final Color C_BOOKINGS = new Color(234, 197, 94);     // gold: bookings / arrivals
+
+    private static final Color C_ROOMS = new Color(203, 213, 225);
+    private static final Color C_FREE = new Color(74, 222, 128);
+    private static final Color C_OCCUPIED = new Color(96, 165, 250);
+    private static final Color C_BOOKINGS = new Color(234, 197, 94);
 
     private void applyTheme() {
         setBackground(CONTENT_BG);
         removeAll();
         setLayout(new GridBagLayout());
 
-        // ---------- header: title + today's date ----------
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
         JLabel heading = new JLabel("Dashboard Overview");
@@ -115,7 +102,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         header.add(titles, BorderLayout.WEST);
         header.add(buildPeriodPicker(), BorderLayout.EAST);
 
-        // ---------- row 1: four stat cards ----------
         jLabel1.setText("Total Rooms");
         jLabel7.setText("Available Rooms");
         jLabel5.setText("Total Reservations");
@@ -123,7 +109,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         styleCenteredStatCard(jPanel1, jLabel1, lblRoomCount, new Color(148, 163, 184), C_ROOMS, 28);
         styleCenteredStatCard(jPanel7, jLabel7, lblAvailableRooms, C_FREE, C_FREE, 28);
         styleCenteredStatCard(occupiedCard, lblOccupiedTitle, lblOccupied, C_OCCUPIED, C_OCCUPIED, 28);
-        // all-time total is neutral, like Total Rooms
+
         styleCenteredStatCard(jPanel6, jLabel5, lblReservationsCount, new Color(148, 163, 184), C_ROOMS, 28);
 
         JPanel statRow = new JPanel(new GridLayout(1, 4, 14, 0));
@@ -133,7 +119,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         statRow.add(occupiedCard);
         statRow.add(jPanel6);
 
-        // ---------- row 2: revenue (wide) + today's activity ----------
         jLabel8.setText("Total Revenue");
         styleCenteredStatCard(jPanel9, jLabel8, lblTotalRevenue, WARM_GOLD, WARM_GOLD, 32);
         lblRevenueNote.setFont(new Font("Segoe UI", Font.PLAIN, 12));
@@ -171,11 +156,10 @@ public class DashboardPanel extends javax.swing.JPanel {
         m.weightx = 1.0;
         m.insets = new Insets(0, 0, 0, 0);
         midRow.add(today, m);
-        // both cards get the same base width so weightx splits ~2:1
+
         jPanel9.setPreferredSize(new Dimension(10, 150));
         today.setPreferredSize(new Dimension(10, 150));
 
-        // ---------- row 3: upcoming reservations (fills the rest) ----------
         JPanel upcoming = new JPanel(new BorderLayout(0, 10));
         upcoming.setBackground(CARD_BG);
         upcoming.setBorder(BorderFactory.createCompoundBorder(
@@ -197,7 +181,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         upcomingBody.add(buildEmptyState(), "empty");
         upcoming.add(upcomingBody, BorderLayout.CENTER);
 
-        // ---------- stack everything ----------
         GridBagConstraints g = new GridBagConstraints();
         g.gridx = 0;
         g.weightx = 1.0;
@@ -241,7 +224,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         title.setForeground(TEXT_MUTED);
         title.setHorizontalAlignment(SwingConstants.CENTER);
         title.setAlignmentX(CENTER_ALIGNMENT);
-        title.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 6));   // slack so text never clips
+        title.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 6));
 
         value.setFont(new Font("Segoe UI", Font.BOLD, valueSize));
         value.setForeground(valueColor);
@@ -262,7 +245,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         return l;
     }
 
-    // ---------- revenue with a period picker ----------
     private static final String REV_ALL = "All Time";
     private static final String REV_TODAY = "Today";
     private static final String REV_WEEK = "This Week";
@@ -273,7 +255,6 @@ public class DashboardPanel extends javax.swing.JPanel {
     private List<Reservation> lastReservations = java.util.Collections.emptyList();
     private long lastMaintenance = 0;
 
-    // one picker for the whole page: drives both Revenue and Reservations
     private JPanel buildPeriodPicker() {
         com.mycompany.hotel_booking_system.utils.DarkInputs.styleComboBox(cmbRevPeriod, null);
         cmbRevPeriod.setPreferredSize(new Dimension(140, 32));
@@ -293,13 +274,12 @@ public class DashboardPanel extends javax.swing.JPanel {
         row.setOpaque(false);
         row.add(lbl);
         row.add(cmbRevPeriod);
-        JPanel wrap = new JPanel(new GridBagLayout());   // vertically centred next to the title
+        JPanel wrap = new JPanel(new GridBagLayout());
         wrap.setOpaque(false);
         wrap.add(row);
         return wrap;
     }
 
-    // first and last day (inclusive) of the chosen period; null = all time
     private java.time.LocalDate[] revenueRange(java.time.LocalDate today) {
         return rangeFor(String.valueOf(cmbRevPeriod.getSelectedItem()), today);
     }
@@ -321,7 +301,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         }
     }
 
-    // every booking (any status) whose stay falls at least partly in the period
     private void updateReservationsCount() {
         String period = String.valueOf(cmbRevPeriod.getSelectedItem());
         java.time.LocalDate[] range = rangeFor(period, java.time.LocalDate.now());
@@ -339,7 +318,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         lblReservationsCount.setText(String.valueOf(count));
     }
 
-    // revenue = paid bookings (Confirmed, Checked-In, Completed) whose stay falls (at least partly) in the period
     private void updateRevenue() {
         java.time.LocalDate today = java.time.LocalDate.now();
         java.time.LocalDate[] range = revenueRange(today);
@@ -361,7 +339,7 @@ public class DashboardPanel extends javax.swing.JPanel {
                     continue;
                 }
             }
-            if (s.equals("pending")) {   // not paid yet: not revenue
+            if (s.equals("pending")) {
                 unpaid += r.getTotalPrice();
                 continue;
             }
@@ -379,7 +357,6 @@ public class DashboardPanel extends javax.swing.JPanel {
                 + (unpaid > 0 ? "   ·   ₱" + PESO.format(unpaid) + " awaiting payment" : ""));
     }
 
-    // shown instead of the table when nothing is coming up
     private JPanel buildEmptyState() {
         JPanel box = new JPanel();
         box.setOpaque(false);
@@ -424,7 +401,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         return box;
     }
 
-    /** Simple outlined calendar, drawn in code. */
     private static final class CalendarIcon implements javax.swing.Icon {
 
         private final Color color;
@@ -439,11 +415,11 @@ public class DashboardPanel extends javax.swing.JPanel {
             g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setColor(color);
             g2.setStroke(new java.awt.BasicStroke(2.5f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
-            g2.drawRoundRect(x + 4, y + 8, 40, 36, 8, 8);     // body
-            g2.drawLine(x + 4, y + 18, x + 44, y + 18);       // top band
-            g2.drawLine(x + 15, y + 3, x + 15, y + 12);       // rings
+            g2.drawRoundRect(x + 4, y + 8, 40, 36, 8, 8);
+            g2.drawLine(x + 4, y + 18, x + 44, y + 18);
+            g2.drawLine(x + 15, y + 3, x + 15, y + 12);
             g2.drawLine(x + 33, y + 3, x + 33, y + 12);
-            for (int row = 0; row < 2; row++) {              // day dots
+            for (int row = 0; row < 2; row++) {
                 for (int col = 0; col < 3; col++) {
                     g2.fillOval(x + 13 + col * 10, y + 25 + row * 9, 4, 4);
                 }
@@ -558,7 +534,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         });
     }
 
-    // ---------- check-in / check-out / cancel straight from the dashboard ----------
     private static final String CHECK_IN = "Check In";
     private static final String CHECK_OUT = "Check Out";
     private static final String CANCEL = "Cancel";
@@ -571,15 +546,12 @@ public class DashboardPanel extends javax.swing.JPanel {
     private static final int PILL_H = 22;
     private static final int PILL_GAP = 8;
 
-    // Pending: Paid or Cancel.  Confirmed (paid): Check In once the day has come, or Cancel.
-    // Checked-In: Check Out.
-    // Several actions are stored in one cell, separated by "|".
     private static String actionFor(Reservation r, java.time.LocalDate today) {
         String s = r.getStatus() == null ? "" : r.getStatus().trim().toLowerCase();
         java.time.LocalDate outDate = parse(r.getCheckOut());
         boolean overdue = outDate != null && outDate.isBefore(today);
         if (overdue && (s.equals("pending") || s.equals("confirmed"))) {
-            return CANCEL;   // no-show: the stay is over, so only cancelling makes sense
+            return CANCEL;
         }
         if (s.equals("pending")) {
             return PAID + "|" + CANCEL;
@@ -612,7 +584,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         }
     }
 
-    // where each button sits inside a cell of the given size (centered, side by side)
     private static java.awt.Rectangle[] pillBounds(java.awt.FontMetrics fm, String[] actions, int width, int height) {
         java.awt.Rectangle[] out = new java.awt.Rectangle[actions.length];
         int total = 0;
@@ -638,7 +609,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         return actionCell;
     }
 
-    // which button (if any) is under the mouse
     private String actionAt(java.awt.Point p) {
         int row = upcomingTable.rowAtPoint(p);
         int col = upcomingTable.columnAtPoint(p);
@@ -667,7 +637,7 @@ public class DashboardPanel extends javax.swing.JPanel {
                 }
             }
         });
-        // hand cursor only over a real button
+
         upcomingTable.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
             @Override
             public void mouseMoved(java.awt.event.MouseEvent e) {
@@ -723,11 +693,10 @@ public class DashboardPanel extends javax.swing.JPanel {
             return;
         }
         com.mycompany.hotel_booking_system.utils.Toast.show(this, done + r.getCustomerName(), "Green");
-        // reload the page so the cards, badge and sidebar numbers all update
+
         parent.showPanel(new DashboardPanel(parent));
     }
 
-    /** Table cell that draws one or more small rounded buttons. */
     private static final class PillCell extends JLabel {
 
         String[] actions = new String[0];
@@ -766,11 +735,10 @@ public class DashboardPanel extends javax.swing.JPanel {
             case "checked in":
                 return new Color(56, 189, 248);
             default:
-                return new Color(250, 204, 21);   // pending
+                return new Color(250, 204, 21);
         }
     }
 
-    // ---------- data ----------
     private static boolean isClosed(Reservation r) {
         String s = r.getStatus() == null ? "" : r.getStatus().trim().toLowerCase();
         return s.equals("cancelled") || s.equals("canceled") || s.equals("completed");
@@ -812,7 +780,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         List<Room> rooms = roomService.getAllRooms();
         List<Reservation> reservations = reservationService.getAllReservations();
 
-        // rooms someone is staying in tonight (or already checked into)
         java.util.Set<Integer> occupiedIds = new java.util.HashSet<>();
         for (Reservation r : reservations) {
             if (isClosed(r)) {
@@ -834,7 +801,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         long occupied = rooms.stream().filter(room -> occupiedIds.contains(room.getRoomId())).count();
         long available = Math.max(0, rooms.size() - maintenance - occupied);
 
-        // cancelled bookings never brought in money
         double revenue = reservations.stream()
                 .filter(r -> {
                     String s = r.getStatus() == null ? "" : r.getStatus().trim().toLowerCase();
@@ -856,9 +822,9 @@ public class DashboardPanel extends javax.swing.JPanel {
         lblRoomCount.setText(String.valueOf(rooms.size()));
         lblAvailableRooms.setText(String.valueOf(available));
         lblOccupied.setText(String.valueOf(occupied));
-        lastReservations = reservations;   // needed by the period pickers
+        lastReservations = reservations;
         updateReservationsCount();
-        // bookings whose stay touches today (arriving, staying or leaving), cancelled ones left out
+
         long todayRes = reservations.stream()
                 .filter(r -> !"cancelled".equalsIgnoreCase(r.getStatus() == null ? "" : r.getStatus().trim()))
                 .filter(r -> {
@@ -874,18 +840,17 @@ public class DashboardPanel extends javax.swing.JPanel {
         lblArrivals.setText(String.valueOf(arrivals));
         lblDepartures.setText(String.valueOf(departures));
         lblInHouse.setText(String.valueOf(inHouse));
-        // keep the old designer labels in sync (not shown any more)
+
         lblTotalCheckInsToday.setText(String.valueOf(inHouse));
         lblTotalCheckOutsToday.setText(String.valueOf(departures));
 
-        // upcoming = not finished, not yet checked out, soonest first
         java.util.Map<Integer, Room> roomById = new java.util.HashMap<>();
         for (Room room : rooms) {
             roomById.put(room.getRoomId(), room);
         }
         List<Reservation> upcoming = reservations.stream()
                 .filter(r -> !isClosed(r))
-                // overdue ones (check-out already passed) stay listed so they can still be handled
+
                 .sorted(java.util.Comparator.comparing(
                         (Reservation r) -> parse(r.getCheckIn()),
                         java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
@@ -913,11 +878,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         ((java.awt.CardLayout) upcomingBody.getLayout()).show(upcomingBody, upcoming.isEmpty() ? "empty" : "table");
     }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -950,7 +910,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         jLabel3.setText("Total Check-Ins Today");
 
         lblTotalCheckInsToday.setBackground(new java.awt.Color(255, 204, 204));
-        lblTotalCheckInsToday.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblTotalCheckInsToday.setFont(new java.awt.Font("Segoe UI", 1, 18));
         lblTotalCheckInsToday.setForeground(new java.awt.Color(255, 255, 255));
         lblTotalCheckInsToday.setText("0");
 
@@ -982,7 +942,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         jLabel8.setForeground(new java.awt.Color(51, 102, 0));
         jLabel8.setText("Total Revenue");
 
-        lblTotalRevenue.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblTotalRevenue.setFont(new java.awt.Font("Segoe UI", 1, 24));
         lblTotalRevenue.setForeground(new java.awt.Color(0, 102, 0));
         lblTotalRevenue.setText("0");
 
@@ -1017,7 +977,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         jLabel5.setForeground(new java.awt.Color(0, 102, 0));
         jLabel5.setText("Total Reservations");
 
-        lblReservationsCount.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblReservationsCount.setFont(new java.awt.Font("Segoe UI", 1, 24));
         lblReservationsCount.setForeground(new java.awt.Color(0, 102, 51));
         lblReservationsCount.setText("0");
 
@@ -1051,7 +1011,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         jLabel4.setText("Total Check-Out Today");
 
         lblTotalCheckOutsToday.setBackground(new java.awt.Color(255, 204, 204));
-        lblTotalCheckOutsToday.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblTotalCheckOutsToday.setFont(new java.awt.Font("Segoe UI", 1, 18));
         lblTotalCheckOutsToday.setForeground(new java.awt.Color(255, 255, 255));
         lblTotalCheckOutsToday.setText("0");
 
@@ -1082,7 +1042,7 @@ public class DashboardPanel extends javax.swing.JPanel {
 
         jLabel7.setText("Available Rooms");
 
-        lblAvailableRooms.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblAvailableRooms.setFont(new java.awt.Font("Segoe UI", 1, 24));
         lblAvailableRooms.setForeground(new java.awt.Color(0, 102, 102));
         lblAvailableRooms.setText("0");
 
@@ -1117,7 +1077,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         jLabel1.setForeground(new java.awt.Color(0, 51, 102));
         jLabel1.setText("Total Rooms");
 
-        lblRoomCount.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblRoomCount.setFont(new java.awt.Font("Segoe UI", 1, 24));
         lblRoomCount.setForeground(new java.awt.Color(0, 51, 102));
         lblRoomCount.setText("0");
 
@@ -1181,7 +1141,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
@@ -1202,4 +1161,4 @@ public class DashboardPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTotalCheckOutsToday;
     private javax.swing.JLabel lblTotalRevenue;
     // End of variables declaration//GEN-END:variables
-}
+}

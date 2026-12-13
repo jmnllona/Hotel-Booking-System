@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.hotel_booking_system.utils;
 
 import java.awt.*;
@@ -35,7 +31,6 @@ public class Toast {
                     case "Red" :  g2.setColor(new Color(255, 204, 204)); break;
                     case "neutral" :  g2.setColor(new Color(204, 204, 255)); break;
                 }
-               
 
                 g2.fillRoundRect(
                     0, 0, getWidth(), getHeight(),
@@ -59,7 +54,6 @@ public class Toast {
 
         toast.pack();
 
-        // Position at bottom center
         int x = owner.getX()
                 + (owner.getWidth() - toast.getWidth()-30);
 
@@ -70,13 +64,11 @@ public class Toast {
 
         toast.setLocation(x, y);
 
-   
         Timer start = new Timer(250, e -> toast.setVisible(true) );
 
         start.setRepeats(false);
         start.start();
 
-        // Hide after 2.5 seconds
         Timer timer = new Timer(2500, e -> toast.dispose());
 
         timer.setRepeats(false);

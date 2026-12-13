@@ -18,10 +18,6 @@ import javax.swing.JList;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.BasicComboPopup;
 
-/**
- * Dark-theme styling for inputs that the Nimbus look-and-feel (or JCalendar)
- * otherwise paints light/black: combo boxes and JDateChoosers.
- */
 public final class DarkInputs {
 
     public static final Color INPUT_BG = new Color(26, 31, 58);
@@ -35,7 +31,6 @@ public final class DarkInputs {
     private DarkInputs() {
     }
 
-    /** Dark combo box that stays dark even when disabled or empty. */
     public static void styleComboBox(JComboBox<?> box, String emptyText) {
         box.setUI(new DarkComboUI(emptyText));
         box.setPreferredSize(new Dimension(260, 34));
@@ -64,10 +59,6 @@ public final class DarkInputs {
         }
     }
 
-    /**
-     * JCalendar's date editor forces its text to black (and dark green while
-     * typing), which is unreadable on a dark background. This keeps it light.
-     */
     public static void fixDateChooser(com.toedter.calendar.JDateChooser chooser) {
         JComponent editor = chooser.getDateEditor().getUiComponent();
         editor.setForeground(TEXT_LIGHT);
@@ -76,7 +67,7 @@ public final class DarkInputs {
                 return;
             }
             int brightness = c.getRed() + c.getGreen() + c.getBlue();
-            if (brightness < 300) {   // black or dark green: too dark to read
+            if (brightness < 300) {
                 boolean greenish = c.getGreen() > c.getRed() && c.getGreen() > c.getBlue();
                 editor.setForeground(greenish ? VALID_GREEN : TEXT_LIGHT);
             }

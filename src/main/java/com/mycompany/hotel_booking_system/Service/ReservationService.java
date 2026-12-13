@@ -1,14 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.hotel_booking_system.Service;
-
-/**
- *
- * @author jeral
- */
-
 
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -45,9 +35,6 @@ public class ReservationService {
         load();
     }
 
-    // ---------- JSON ----------
-
-    /** Loads reservations from the JSON file. If the file doesn't exist yet, starts empty. */
     public void load() {
         if (!Files.exists(filePath)) {
             reservations = new ArrayList<>();
@@ -57,15 +44,14 @@ public class ReservationService {
             String json = Files.readString(filePath, StandardCharsets.UTF_8);
             List<Reservation> loaded = gson.fromJson(json, LIST_TYPE);
             reservations = (loaded != null) ? loaded : new ArrayList<>();
-        } catch (IOException | RuntimeException e) {   // RuntimeException = bad JSON
+        } catch (IOException | RuntimeException e) {
             reservations = new ArrayList<>();
             com.mycompany.hotel_booking_system.utils.DataFiles.reportUnreadable(filePath, e);
         }
     }
 
-    /** Saves the current list of reservations to the JSON file. */
     public boolean save() {
-        // temp file first, then swap in: a crash mid-write can't corrupt the real file
+
         try {
             if (filePath.getParent() != null) {
                 Files.createDirectories(filePath.getParent());
@@ -76,12 +62,11 @@ public class ReservationService {
             return true;
         } catch (IOException e) {
             System.err.println("Failed to save reservations: " + e.getMessage());
-            load();   // roll back to what is actually on disk
+            load();
             return false;
         }
     }
 
-    /** Reservations that still need the room (not Cancelled or Completed). */
     public List<Reservation> getActiveReservationsForRoom(int roomId) {
         List<Reservation> result = new ArrayList<>();
         for (Reservation r : reservations) {
@@ -93,8 +78,6 @@ public class ReservationService {
         }
         return result;
     }
-
-    // ---------- Read ----------
 
     public List<Reservation> getAllReservations() {
         return new ArrayList<>(reservations);
@@ -136,9 +119,6 @@ public class ReservationService {
         return result;
     }
 
-    // ---------- Create / Update / Delete ----------
-
-    /** Generates the next free reservation ID (max existing + 1). */
     public int generateNextId() {
         int max = 0;
         for (Reservation r : reservations) {
@@ -147,21 +127,19 @@ public class ReservationService {
         return max + 1;
     }
 
-    /** Adds a reservation and saves. Returns false if the ID already exists. */
     public boolean addReservation(Reservation reservation) {
         if (getReservationById(reservation.getReservationId()).isPresent()) {
             return false;
         }
         reservations.add(reservation);
-        return save();   // false if writing the file failed
+        return save();
     }
 
-    /** Replaces the reservation with the same ID and saves. Returns false if not found. */
     public boolean updateReservation(Reservation updated) {
         for (int i = 0; i < reservations.size(); i++) {
             if (reservations.get(i).getReservationId() == updated.getReservationId()) {
                 reservations.set(i, updated);
-                return save();   // false if writing the file failed
+                return save();
             }
         }
         return false;
@@ -173,7 +151,7 @@ public class ReservationService {
             return false;
         }
         found.get().setStatus(newStatus);
-        return save();   // false if writing the file failed
+        return save();
     }
 
     public boolean cancelReservation(int reservationId) {
@@ -182,21 +160,13 @@ public class ReservationService {
 
     public boolean deleteReservation(int reservationId) {
         boolean removed = reservations.removeIf(r -> r.getReservationId() == reservationId);
-        return removed && save();   // false if not found or writing failed
+        return removed && save();
     }
 
-    // ---------- Availability ----------
-
-    /** Is the room free on these dates? (use when creating a reservation) */
     public boolean isRoomAvailable(int roomId, String checkIn, String checkOut) {
         return isRoomAvailable(roomId, checkIn, checkOut, -1);
     }
 
-    /**
-     * Is the room free on these dates?
-     * ignoreId = the reservation being edited, so it doesn't conflict with itself
-     * (use -1 when creating). Cancelled and Completed reservations don't block the room.
-     */
     public boolean isRoomAvailable(int roomId, String checkIn, String checkOut, int ignoreId) {
         LocalDate newIn = LocalDate.parse(checkIn);
         LocalDate newOut = LocalDate.parse(checkOut);
@@ -213,7 +183,6 @@ public class ReservationService {
             LocalDate existingIn = LocalDate.parse(r.getCheckIn());
             LocalDate existingOut = LocalDate.parse(r.getCheckOut());
 
-            // Overlap if new starts before existing ends AND new ends after existing starts
             if (newIn.isBefore(existingOut) && newOut.isAfter(existingIn)) {
                 return false;
             }
@@ -221,7 +190,6 @@ public class ReservationService {
         return true;
     }
 
-    // all reservations for one room
     public List<Reservation> getReservationsByRoom(String roomId) {
         return getAllReservations().stream()
                 .filter(r -> String.valueOf(r.getRoomId()).equals(String.valueOf(roomId)))

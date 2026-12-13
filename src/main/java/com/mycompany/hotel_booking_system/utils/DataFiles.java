@@ -7,11 +7,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/**
- * Handles data files that can't be read (bad JSON, hand-edit typos, ...).
- * Instead of crashing, the services start with an empty list, keep a copy of
- * the broken file next to it, and record a message that MainFrame shows once.
- */
 public final class DataFiles {
 
     private static final Set<String> PROBLEMS = new LinkedHashSet<>();
@@ -19,7 +14,6 @@ public final class DataFiles {
     private DataFiles() {
     }
 
-    /** Copies the unreadable file to "<name>.broken" so a later save can't lose it. */
     public static synchronized void reportUnreadable(Path file, Exception cause) {
         Path backup = file.resolveSibling(file.getFileName() + ".broken");
         String where;
@@ -34,7 +28,6 @@ public final class DataFiles {
                 + "), so it was opened as empty.\n" + where);
     }
 
-    /** Returns and clears the messages collected so far. */
     public static synchronized String takeProblems() {
         if (PROBLEMS.isEmpty()) {
             return null;

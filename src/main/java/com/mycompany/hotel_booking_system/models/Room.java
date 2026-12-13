@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.hotel_booking_system.models;
-
-/**
- *
- * @author jeral
- */
 
     public class Room {
     private int roomId;
@@ -15,7 +6,6 @@ package com.mycompany.hotel_booking_system.models;
     private double price;
     private String status;
 
-    // Constructor
     public Room(int roomId, String roomType, double price, String status) {
         this.roomId = roomId;
         this.roomType = roomType;
@@ -23,7 +13,6 @@ package com.mycompany.hotel_booking_system.models;
         this.status = status;
     }
 
-    // Getters
     public int getRoomId() {
         return roomId;
     }
@@ -40,7 +29,6 @@ package com.mycompany.hotel_booking_system.models;
         return status;
     }
 
-    // Setters
     public void setRoomId(int roomId) {
         this.roomId = roomId;
     }
@@ -57,11 +45,8 @@ package com.mycompany.hotel_booking_system.models;
         this.status = status;
     }
 
-    // Display in JComboBox
     @Override
     public String toString() {
         return "Room " + roomId + " - " + roomType;
     }
 }
-    
-

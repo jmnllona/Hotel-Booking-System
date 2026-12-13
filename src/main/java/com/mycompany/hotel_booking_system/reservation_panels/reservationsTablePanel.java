@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package com.mycompany.hotel_booking_system.reservation_panels;
 
 import com.mycompany.hotel_booking_system.MainFrame;
@@ -32,10 +28,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 
-/**
- *
- * @author jeral
- */
 public class reservationsTablePanel extends javax.swing.JPanel {
 
     private static final Color CONTENT_BG = new Color(24, 29, 54);
@@ -61,9 +53,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
     private Reservation selectedReservation;
     private String currentQuery = "";
 
-    /**
-     * Creates new form reservationTablePanel
-     */
     public reservationsTablePanel(MainFrame parent) {
         initComponents();
         reservationTable.setDefaultEditor(Object.class, null);
@@ -94,7 +83,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         btnEdit.setText("Edit");
         btnDelete.setText("Delete");
         btnDeleteAll.setText("Delete All");
-        // filled = main action, outlined = secondary, ghost = rarely used
+
         styleRoundButton(checkInBtn, new Color(22, 163, 74), null, Color.WHITE);
         styleRoundButton(checkOutBtn, new Color(2, 132, 199), null, Color.WHITE);
         styleRoundButton(btnEdit, ACCENT_GOLD_BTN, null, new Color(19, 23, 44));
@@ -107,8 +96,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         jScrollPane1.getViewport().setBackground(CONTENT_BG);
         jScrollPane1.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
 
-        // stretch to fill the window (the designer layout had a fixed 748x444 size,
-        // which left the table floating in the middle when maximized)
         removeAll();
         setLayout(new java.awt.BorderLayout(0, 8));
         javax.swing.JPanel top = new javax.swing.JPanel(new java.awt.BorderLayout(0, 6));
@@ -159,7 +146,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         installSorting();
     }
 
-    // ---------- sorting: click a column header; click again to reverse ----------
     private javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter;
 
     private void installSorting() {
@@ -171,7 +157,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         sorter.setComparator(5, java.util.Comparator.comparingDouble((Object o) -> parsePrice(o)));
         sorter.setComparator(6, java.util.Comparator.comparingInt((Object o) -> statusRank(o)));
         reservationTable.setRowSorter(sorter);
-        // keep the newest bookings on top by default
+
         sorter.setSortKeys(java.util.List.of(new javax.swing.RowSorter.SortKey(0, javax.swing.SortOrder.DESCENDING)));
         reservationTable.getTableHeader().setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         reservationTable.getTableHeader().setToolTipText("Click a column to sort");
@@ -186,12 +172,11 @@ public class reservationsTablePanel extends javax.swing.JPanel {
             if (k.getColumn() == column && k.getSortOrder() != javax.swing.SortOrder.UNSORTED) {
                 return k.getSortOrder() == javax.swing.SortOrder.ASCENDING ? "  \u25B2" : "  \u25BC";
             }
-            break;   // only the main sort column gets an arrow
+            break;
         }
         return "";
     }
 
-    // ---------- filter bar: date range + sort order ----------
     private static final String PERIOD_ALL = "Everything";
     private static final String PERIOD_TODAY = "Today";
     private static final String PERIOD_WEEK = "Last Week";
@@ -235,7 +220,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         return bar;
     }
 
-    // clicking a header flips the order too: keep the dropdown in step
     private void syncOrderWithHeaders() {
         sorter.addRowSorterListener(e -> {
             if (e.getType() != javax.swing.event.RowSorterEvent.Type.SORT_ORDER_CHANGED) {
@@ -258,7 +242,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         return l;
     }
 
-    // applies Ascending/Descending to whichever column is being sorted
     private void applyOrder() {
         List<? extends javax.swing.RowSorter.SortKey> keys = sorter.getSortKeys();
         int column = keys.isEmpty() ? 0 : keys.get(0).getColumn();
@@ -268,7 +251,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         reservationTable.getTableHeader().repaint();
     }
 
-    // a stay is shown if any of its nights fall inside the chosen period
     private boolean inSelectedPeriod(Reservation r) {
         String period = String.valueOf(cmbPeriod.getSelectedItem());
         if (PERIOD_ALL.equals(period)) {
@@ -276,17 +258,17 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         }
         java.time.LocalDate today = LocalDate.now();
         java.time.LocalDate start;
-        java.time.LocalDate end;   // inclusive
+        java.time.LocalDate end;
         switch (period) {
             case PERIOD_TODAY:
                 start = today;
                 end = today;
                 break;
-            case PERIOD_WEEK:   // the past 7 days, today included
+            case PERIOD_WEEK:
                 start = today.minusDays(6);
                 end = today;
                 break;
-            default:   // last month: the past 30 days, today included
+            default:
                 start = today.minusDays(29);
                 end = today;
         }
@@ -295,7 +277,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
             LocalDate out = LocalDate.parse(r.getCheckOut());
             return !in.isAfter(end) && !out.isBefore(start);
         } catch (RuntimeException e) {
-            return false;   // bad dates: only shown under "Everything"
+            return false;
         }
     }
 
@@ -315,7 +297,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         }
     }
 
-    // statuses sort in the order a booking moves through them
     private static int statusRank(Object o) {
         switch (String.valueOf(o).trim().toLowerCase()) {
             case "pending": return 0;
@@ -327,9 +308,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         }
     }
 
-    // =====================================================================
-    // Polished look: toolbar row, then a card holding a clean table
-    // =====================================================================
     private static final Color CARD_BG = new Color(36, 42, 74);
     private static final Color CARD_HEAD_BG = new Color(31, 37, 66);
     private static final Color ROW_LINE = new Color(48, 56, 94);
@@ -342,7 +320,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
     private int hoverRow = -1;
 
     private void polish() {
-        // ---- toolbar: filters on the left, row actions + Delete All on the right ----
+
         javax.swing.JPanel filters = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
         filters.setOpaque(false);
         filters.add(filterLabel("Show"));
@@ -365,7 +343,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         toolbar.add(centered(actions), java.awt.BorderLayout.EAST);
         toolbar.setPreferredSize(new Dimension(10, 40));
 
-        // ---- card header: title + count on the left, current selection on the right ----
         JLabel title = new JLabel("All Reservations");
         title.setFont(new Font("Segoe UI", Font.BOLD, 15));
         title.setForeground(TEXT_LIGHT);
@@ -389,7 +366,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         cardHead.add(headLeft, java.awt.BorderLayout.WEST);
         cardHead.add(lblSelected, java.awt.BorderLayout.EAST);
 
-        // ---- table ----
         reservationTable.setBackground(CARD_BG);
         reservationTable.setForeground(TEXT_LIGHT);
         reservationTable.setRowHeight(42);
@@ -431,7 +407,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
             }
         });
 
-        // soft hover highlight
         reservationTable.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
             @Override
             public void mouseMoved(java.awt.event.MouseEvent e) {
@@ -529,7 +504,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         }
     }
 
-    /** One renderer for every column: padding, formatting, gold bar on the selected row, status pill. */
     private final class PolishedCell extends DefaultTableCellRenderer {
 
         private boolean picked;
@@ -584,11 +558,11 @@ public class reservationsTablePanel extends javax.swing.JPanel {
             g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setColor(getBackground());
             g2.fillRect(0, 0, getWidth(), getHeight());
-            if (picked) {   // gold marker on the left edge of the selected row
+            if (picked) {
                 g2.setColor(GOLD);
                 g2.fillRect(0, 0, 3, getHeight());
             }
-            if (pill) {   // soft tinted pill behind the status text
+            if (pill) {
                 java.awt.FontMetrics fm = g2.getFontMetrics(getFont());
                 int w = fm.stringWidth(getText()) + 22;
                 int h = 24;
@@ -641,7 +615,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         });
     }
 
-    // left: selection text + total.  right: actions for the selected row, a divider, then Delete All
     private void rebuildToolbar() {
         jPanel2.removeAll();
         jPanel2.setLayout(new java.awt.BorderLayout());
@@ -662,7 +635,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         selectionBar.add(btnEdit);
         selectionBar.add(btnDelete);
 
-        // divider lives in the selection bar so it hides with it
         javax.swing.JPanel divider = new javax.swing.JPanel();
         divider.setBackground(BORDER_COLOR);
         divider.setPreferredSize(new Dimension(1, 22));
@@ -674,7 +646,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         right.add(selectionBar);
         right.add(btnDeleteAll);
 
-        // keep both sides vertically centred
         javax.swing.JPanel leftWrap = new javax.swing.JPanel(new java.awt.GridBagLayout());
         leftWrap.setOpaque(false);
         leftWrap.add(left);
@@ -687,10 +658,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         jPanel2.setPreferredSize(new Dimension(10, 44));
     }
 
-    /**
-     * Rounded button. fill = background (null for none), outline = border colour (null for none).
-     * Lightens a little on hover.
-     */
     private void styleRoundButton(JButton btn, Color fill, Color outline, Color fg) {
         btn.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
             @Override
@@ -736,7 +703,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         btn.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
     }
 
-    // ---------- center align ALL columns ----------
     private void centerAlignAllColumns() {
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer() {
             @Override
@@ -745,7 +711,7 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                 JLabel label = (JLabel) super.getTableCellRendererComponent(
                         table, value, isSelected, hasFocus, row, column);
                 if (column == 5) {
-                    // Total Price: right-aligned so the digits line up
+
                     label.setHorizontalAlignment(SwingConstants.RIGHT);
                     label.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 24));
                 } else {
@@ -767,7 +733,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         }
     }
 
-    // ---------- status circle renderer ----------
     private void initStatusRenderer() {
         int statusColIndex = reservationTable.getColumnCount() - 1;
         reservationTable.getColumnModel().getColumn(statusColIndex).setCellRenderer(new DefaultTableCellRenderer() {
@@ -842,7 +807,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         }
     }
 
-    // ---------- selection bar ----------
     private void initSelectionBar() {
         selectionBar.setVisible(false);
         checkInBtn.setVisible(false);
@@ -855,7 +819,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         checkOutBtn.addActionListener(e -> onCheckOut());
     }
 
-    // ---------- row listener ----------
     private void initRowListener() {
 
         reservationTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
@@ -896,7 +859,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         updateCheckButtons();
     }
 
-    // ---------- confirm dialog ----------
     private void confirmAction(String title, String message, Runnable onYes) {
         int choice = javax.swing.JOptionPane.showConfirmDialog(
                 this,
@@ -915,7 +877,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                 + " for " + selectedReservation.getCustomerName();
     }
 
-    // ---------- delete ----------
     private void onDelete() {
         if (selectedReservation == null) {
             return;
@@ -931,19 +892,18 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                 });
     }
 
-    // ---------- delete all ----------
     private void onDeleteAll() {
         List<Reservation> all = new ArrayList<>(reservationService.getAllReservations());
         if (all.isEmpty()) {
             return;
         }
-        // a plain Yes/No is too easy to click by accident: make the user type DELETE
+
         Object typed = javax.swing.JOptionPane.showInputDialog(this,
                 "This will permanently delete ALL " + all.size() + " reservations.\n"
                 + "Type DELETE to confirm:",
                 "Delete All Reservations", javax.swing.JOptionPane.WARNING_MESSAGE, null, null, "");
         if (typed == null) {
-            return;   // cancelled
+            return;
         }
         if (!"DELETE".equals(typed.toString().trim())) {
             Toast.show(this, "Nothing was deleted (you didn't type DELETE).", "neutral");
@@ -966,7 +926,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         deleteAll.run();
     }
 
-    // ---------- edit ----------
     private void onEdit() {
         if (selectedReservation == null) {
             return;
@@ -974,7 +933,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         parent.showPanel(new updateReservationPanel(parent, selectedReservation));
     }
 
-    // ---------- check in / check out ----------
     private void onCheckIn() {
         if (selectedReservation == null) {
             return;
@@ -993,7 +951,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                 () -> changeReservationStatus("Completed"));
     }
 
-    // the room is never touched: only the reservation status changes
     private void changeReservationStatus(String newStatus) {
         if (selectedReservation == null) {
             return;
@@ -1006,8 +963,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         refreshTable();
     }
 
-    // Check-In: Pending or Confirmed, and the check-in date has arrived
-    // Check-Out: guest is Checked-In
     private void updateCheckButtons() {
         boolean showIn = false;
         boolean showOut = false;
@@ -1018,21 +973,18 @@ public class reservationsTablePanel extends javax.swing.JPanel {
             try {
                 checkIn = LocalDate.parse(selectedReservation.getCheckIn());
             } catch (RuntimeException e) {
-                checkIn = null;   // bad date in the file: just don't offer check-in
+                checkIn = null;
             }
 
-            // Pending or Confirmed guests can check in once their check-in day arrives
             boolean waiting = "Confirmed".equalsIgnoreCase(status) || "Pending".equalsIgnoreCase(status);
             showIn = waiting && checkIn != null && !checkIn.isAfter(LocalDate.now());
             showOut = "Checked-In".equalsIgnoreCase(status);
         }
 
-        checkInBtn.setVisible(false);   // check-in now happens on the Dashboard (showIn kept for reference)
+        checkInBtn.setVisible(false);
         checkOutBtn.setVisible(showOut);
     }
 
-    // ---------- search + table ----------
-    // called by the search bar
     public void search(String query) {
         currentQuery = (query == null) ? "" : query.trim().toLowerCase();
         clearSelection();
@@ -1048,7 +1000,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
                 .collect(Collectors.toList());
     }
 
-    // matches reservation ID or customer name
     private boolean matches(Reservation r, String q) {
         return has(String.valueOf(r.getReservationId()), q)
                 || has(String.format("%03d", r.getReservationId()), q)
@@ -1059,7 +1010,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         return Objects.toString(value, "").toLowerCase().contains(q);
     }
 
-    // reload from the service, keeping the current search applied
     public void refreshTable() {
 
         List<Reservation> reservations
@@ -1075,7 +1025,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         loadTable(reservations);
     }
 
-    // fills the table with whatever list you pass in
     private void loadTable(List<Reservation> reservations) {
         DefaultTableModel model = (DefaultTableModel) reservationTable.getModel();
         model.setRowCount(0);
@@ -1092,11 +1041,6 @@ public class reservationsTablePanel extends javax.swing.JPanel {
         }
     }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -1263,29 +1207,28 @@ public class reservationsTablePanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void checkInBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_checkInBtnActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_checkInBtnActionPerformed
 
     private void jPanel1handleFocus(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jPanel1handleFocus
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_jPanel1handleFocus
 
     private void jPanel1handleKeypress(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jPanel1handleKeypress
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_jPanel1handleKeypress
 
     private void btnDeleteAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteAllActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnDeleteAllActionPerformed
 
+    }//GEN-LAST:event_btnDeleteAllActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDelete;

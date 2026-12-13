@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package com.mycompany.hotel_booking_system.reservation_panels;
 
 import com.mycompany.hotel_booking_system.MainFrame;
@@ -33,10 +29,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-/**
- *
- * @author jeral
- */
 public class reservationFormPanel extends javax.swing.JPanel {
 
     private static final Color CONTENT_BG = new Color(24, 29, 54);
@@ -54,9 +46,6 @@ public class reservationFormPanel extends javax.swing.JPanel {
     private MainFrame parent;
     private JLabel lblPriceBreakdown;
 
-    /**
-     * Creates new form reservationFormPanel
-     */
     private double calculateTotalPrice(double roomPrice) {
         Date checkIn = dateCheckIn.getDate();
         Date checkOut = dateCheckOut.getDate();
@@ -84,7 +73,6 @@ public class reservationFormPanel extends javax.swing.JPanel {
         return roomPrice * nights;
     }
 
-    // "₱5,500.00 / night × 10 nights" under the total
     private void updatePriceBreakdown() {
         if (lblPriceBreakdown == null) {
             return;
@@ -159,7 +147,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
         this.parent = parent;
 
         cmbStatus.removeAllItems();
-        cmbStatus.addItem("Pending");   // every new booking starts as Pending; payment is marked on the Dashboard
+        cmbStatus.addItem("Pending");
 
         applyTheme();
 
@@ -179,7 +167,6 @@ public class reservationFormPanel extends javax.swing.JPanel {
         updatePricePreview();
     }
 
-    // ---------- dates based on today ----------
     private static Date toDate(LocalDate d) {
         return Date.from(d.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
@@ -188,7 +175,6 @@ public class reservationFormPanel extends javax.swing.JPanel {
         return d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
     }
 
-    // check-in starts today, check-out tomorrow; past days can't be picked
     private void applyTodayDefaults() {
         LocalDate today = LocalDate.now();
         dateCheckIn.setMinSelectableDate(toDate(today));
@@ -197,7 +183,6 @@ public class reservationFormPanel extends javax.swing.JPanel {
         dateCheckOut.setDate(toDate(today.plusDays(1)));
     }
 
-    // check-out must be at least one night after check-in
     private void keepCheckOutAfterCheckIn() {
         Date in = dateCheckIn.getDate();
         if (in == null) {
@@ -258,7 +243,6 @@ public class reservationFormPanel extends javax.swing.JPanel {
         addFormRow(form, 3, jLabel3, cmbRoom);
         addFormRow(form, 5, jLabel8, lblTotalPrice);
 
-        // small "rate × nights" line under the total
         lblPriceBreakdown = new JLabel(" ");
         lblPriceBreakdown.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         lblPriceBreakdown.setForeground(TEXT_MUTED);
@@ -292,7 +276,6 @@ public class reservationFormPanel extends javax.swing.JPanel {
         repaint();
     }
 
-    // each room in the dropdown shows its nightly price on the right
     private void installRoomPriceRenderer() {
         cmbRoom.setRenderer(new javax.swing.ListCellRenderer<Room>() {
             private final JPanel row = new JPanel(new BorderLayout(12, 0));
@@ -314,7 +297,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
             public java.awt.Component getListCellRendererComponent(javax.swing.JList<? extends Room> list,
                     Room room, int index, boolean isSelected, boolean cellHasFocus) {
                 if (room == null) {
-                    // DarkInputs paints the "pick dates first" hint here
+
                     return empty;
                 }
                 boolean highlighted = isSelected && index >= 0;
@@ -360,7 +343,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
     }
 
     private void styleComboBox(JComboBox<?> box) {
-        // stays dark even when disabled; the empty Room box shows a hint
+
         DarkInputs.styleComboBox(box,
                 box == cmbRoom ? "Pick check-in and check-out dates first" : null);
     }
@@ -378,7 +361,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
                     BorderFactory.createLineBorder(BORDER_COLOR),
                     BorderFactory.createEmptyBorder(4, 10, 4, 8)));
         }
-        DarkInputs.fixDateChooser(chooser);   // JCalendar forces black text otherwise
+        DarkInputs.fixDateChooser(chooser);
     }
 
     private void styleButton(JButton btn, Color bg, Color fg) {
@@ -433,7 +416,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
 
     public void clearForm() {
         jTextField1.setText("");
-        applyTodayDefaults();   // back to today -> tomorrow
+        applyTodayDefaults();
         loadAvailableRooms();
         updatePricePreview();
         if (cmbStatus.getItemCount() > 0) {
@@ -467,11 +450,6 @@ public class reservationFormPanel extends javax.swing.JPanel {
         return true;
     }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -494,7 +472,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
 
         setBackground(new java.awt.Color(30, 36, 66));
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24));
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("New Reservation");
 
@@ -515,7 +493,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
         jLabel6.setForeground(new java.awt.Color(255, 255, 255));
         jLabel6.setText("Status:");
 
-        lblTotalPrice.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblTotalPrice.setFont(new java.awt.Font("Segoe UI", 1, 24));
         lblTotalPrice.setForeground(new java.awt.Color(204, 255, 204));
         lblTotalPrice.setText("$10000");
 
@@ -600,7 +578,7 @@ public class reservationFormPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cmbRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbRoomActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_cmbRoomActionPerformed
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed

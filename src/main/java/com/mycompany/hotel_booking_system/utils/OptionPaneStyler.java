@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.hotel_booking_system.utils;
 
 import java.awt.AWTEvent;
@@ -24,7 +20,6 @@ public class OptionPaneStyler {
     private static final Color HOVER  = new Color(180, 180, 240);
     private static final Color BORDER = new Color(100, 100, 200);
 
-    // Call this ONCE at program start
     public static void install() {
         Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
             if (event.getID() == WindowEvent.WINDOW_OPENED
@@ -40,7 +35,6 @@ public class OptionPaneStyler {
         }, AWTEvent.WINDOW_EVENT_MASK);
     }
 
-    // Looks inside a container for a JOptionPane
     private static JOptionPane findOptionPane(Container container) {
         for (Component c : container.getComponents()) {
             if (c instanceof JOptionPane) {
@@ -54,7 +48,6 @@ public class OptionPaneStyler {
         return null;
     }
 
-    // Styles every button inside the container
     private static void styleButtons(Container container) {
         for (Component c : container.getComponents()) {
             if (c instanceof JButton) {

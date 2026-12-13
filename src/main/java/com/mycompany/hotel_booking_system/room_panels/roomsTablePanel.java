@@ -1,12 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package com.mycompany.hotel_booking_system.room_panels;
 
 import com.mycompany.hotel_booking_system.MainFrame;
+import com.mycompany.hotel_booking_system.Service.ReservationService;
 import com.mycompany.hotel_booking_system.Service.RoomService;
+import com.mycompany.hotel_booking_system.models.Reservation;
 import com.mycompany.hotel_booking_system.models.Room;
+import com.mycompany.hotel_booking_system.utils.Toast;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -15,12 +14,12 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
-import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JTable;
@@ -29,45 +28,53 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 
-/**
- *
- * @author jeral
- */
 public class roomsTablePanel extends javax.swing.JPanel {
 
     private static final Color CONTENT_BG = new Color(24, 29, 54);
-    private static final Color ROW_EVEN = new Color(36, 42, 74);
-    private static final Color ROW_ODD = new Color(43, 50, 86);
     private static final Color ROW_SELECTED = new Color(72, 83, 134);
-    private static final Color HEADER_BG = new Color(19, 23, 44);
     private static final Color BORDER_COLOR = new Color(58, 67, 110);
     private static final Color ACCENT_YELLOW = new Color(250, 204, 21);
     private static final Color TEXT_LIGHT = new Color(241, 245, 249);
     private static final Color TEXT_MUTED = new Color(180, 190, 215);
-    private static final Color TEXT_FAINT = new Color(120, 132, 168);
     private static final String DEFAULT_SELECTION_TEXT = "Select a row to edit/delete";
+    private static final Color ACCENT_GOLD_BTN = new Color(234, 197, 94);
+
+    private static final Color CARD_BG = new Color(36, 42, 74);
+    private static final Color CARD_HEAD_BG = new Color(31, 37, 66);
+    private static final Color ROW_LINE = new Color(48, 56, 94);
+    private static final Color ROW_HOVER = new Color(43, 50, 86);
+    private static final Color ROW_PICKED = new Color(52, 61, 104);
+    private static final Color GOLD = new Color(234, 197, 94);
+    private static final Color FAINT = new Color(140, 152, 186);
+    private static final Color AVAILABLE_COLOR = new Color(74, 222, 128);
+    private static final Color MAINTENANCE_COLOR = new Color(248, 113, 113);
     private static final int PRICE_COL = 3;
+    private static final int STATUS_COL = 4;
 
     private final RoomService roomService = new RoomService("data/rooms.json");
+    private final ReservationService reservationService = new ReservationService("data/reservations.json");
     private final MainFrame parent;
     private Room selectedRoom;
     private String currentQuery = "";
+    private int hoverRow = -1;
 
-    /**
-     * Creates new form roomsTablePanell
-     */
+    private static final String STATUS_ALL = "All Statuses";
+    private static final String TYPE_ALL = "All Types";
+    private final javax.swing.JComboBox<String> cmbStatus
+            = new javax.swing.JComboBox<>(new String[]{STATUS_ALL, "Available", "Maintenance"});
+    private final javax.swing.JComboBox<String> cmbType = new javax.swing.JComboBox<>(new String[]{TYPE_ALL});
+
     public roomsTablePanel(MainFrame parent) {
         initComponents();
         roomTable.setDefaultEditor(Object.class, null);
-        installEmptyStateViewport();
 
         this.parent = parent;
 
         applyTheme();
-        styleTableColumns();
         initSelectionBar();
         initRowListener();
         refreshTable();
+        polish();
     }
 
     private void applyTheme() {
@@ -75,70 +82,297 @@ public class roomsTablePanel extends javax.swing.JPanel {
         jPanel3.setBackground(CONTENT_BG);
         selectionBar.setBackground(CONTENT_BG);
 
-        lblSelected.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblSelected.setForeground(TEXT_MUTED);
-        lblTotalRooms.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblTotalRooms.setForeground(ACCENT_YELLOW);
-
-        styleActionButton(btnEdit, new Color(72, 83, 134), TEXT_LIGHT);
-        styleActionButton(btnDelete, new Color(185, 28, 28), Color.WHITE);
-        styleActionButton(btnDeleteAll, new Color(127, 29, 29), Color.WHITE);
-
         jScrollPane1.setBackground(CONTENT_BG);
         jScrollPane1.getViewport().setBackground(CONTENT_BG);
-        jScrollPane1.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
-        styleScrollBar(jScrollPane1.getVerticalScrollBar());
-        styleScrollBar(jScrollPane1.getHorizontalScrollBar());
-        javax.swing.JPanel corner = new javax.swing.JPanel();
-        corner.setBackground(HEADER_BG);
-        jScrollPane1.setCorner(javax.swing.JScrollPane.UPPER_RIGHT_CORNER, corner);
 
-        // let the table stretch to fill the available height (no gap below it)
-        removeAll();
-        setLayout(new java.awt.BorderLayout(0, 8));
-        add(jPanel3, java.awt.BorderLayout.NORTH);
-        add(jScrollPane1, java.awt.BorderLayout.CENTER);
+        roomTable.getColumnModel().getColumn(0).setHeaderValue("#");
+        roomTable.getColumnModel().getColumn(1).setHeaderValue("Room ID");
+        roomTable.getColumnModel().getColumn(2).setHeaderValue("Type");
+        roomTable.getColumnModel().getColumn(3).setHeaderValue("Price");
+        roomTable.getColumnModel().getColumn(4).setHeaderValue("Status");
 
-        roomTable.setBackground(ROW_EVEN);
+        installSorting();
+    }
+
+    private javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter;
+
+    private void installSorting() {
+        sorter = new javax.swing.table.TableRowSorter<>(roomTable.getModel());
+        sorter.setSortsOnUpdates(true);
+        sorter.setComparator(0, java.util.Comparator.comparingInt((Object o) -> parseIntSafe(o)));
+        sorter.setComparator(1, java.util.Comparator.comparingInt((Object o) -> parseIntSafe(o)));
+        sorter.setComparator(2, java.util.Comparator.comparing((Object o) -> String.valueOf(o), String.CASE_INSENSITIVE_ORDER));
+        sorter.setComparator(PRICE_COL, java.util.Comparator.comparingDouble((Object o) -> parsePrice(o)));
+        sorter.setComparator(STATUS_COL, java.util.Comparator.comparingInt((Object o) -> statusRank(o)));
+        roomTable.setRowSorter(sorter);
+
+        sorter.setSortKeys(List.of(new javax.swing.RowSorter.SortKey(1, javax.swing.SortOrder.ASCENDING)));
+        roomTable.getTableHeader().setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        roomTable.getTableHeader().setToolTipText("Click a column to sort");
+    }
+
+    private String sortArrow(int column) {
+        if (sorter == null) {
+            return "";
+        }
+        for (javax.swing.RowSorter.SortKey k : sorter.getSortKeys()) {
+            if (k.getColumn() == column && k.getSortOrder() != javax.swing.SortOrder.UNSORTED) {
+                return k.getSortOrder() == javax.swing.SortOrder.ASCENDING ? "  ▲" : "  ▼";
+            }
+            break;
+        }
+        return "";
+    }
+
+    private static int parseIntSafe(Object o) {
+        try {
+            return Integer.parseInt(String.valueOf(o).trim());
+        } catch (NumberFormatException e) {
+            return Integer.MAX_VALUE;
+        }
+    }
+
+    private static double parsePrice(Object o) {
+        try {
+            return Double.parseDouble(String.valueOf(o).replaceAll("[^0-9.]", ""));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static int statusRank(Object o) {
+        switch (String.valueOf(o).trim().toLowerCase()) {
+            case "available": return 0;
+            case "maintenance": return 1;
+            default: return 2;
+        }
+    }
+
+    private void polish() {
+
+        javax.swing.JPanel filters = buildFilterBar();
+
+        javax.swing.JPanel actions = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+        actions.setOpaque(false);
+        actions.add(selectionBar);
+        actions.add(btnDeleteAll);
+
+        javax.swing.JPanel toolbar = new javax.swing.JPanel(new java.awt.BorderLayout());
+        toolbar.setOpaque(false);
+        toolbar.setBorder(BorderFactory.createEmptyBorder(2, 0, 2, 0));
+        toolbar.add(centered(filters), java.awt.BorderLayout.WEST);
+        toolbar.add(centered(actions), java.awt.BorderLayout.EAST);
+        toolbar.setPreferredSize(new Dimension(10, 40));
+
+        JLabel title = new JLabel("All Rooms");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        title.setForeground(TEXT_LIGHT);
+        title.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
+        lblTotalRooms.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblTotalRooms.setForeground(GOLD);
+        lblTotalRooms.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        lblSelected.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblSelected.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+
+        javax.swing.JPanel headLeft = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
+        headLeft.setOpaque(false);
+        headLeft.add(title);
+        headLeft.add(lblTotalRooms);
+
+        javax.swing.JPanel cardHead = new javax.swing.JPanel(new java.awt.BorderLayout());
+        cardHead.setBackground(CARD_BG);
+        cardHead.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, ROW_LINE),
+                BorderFactory.createEmptyBorder(14, 18, 14, 18)));
+        cardHead.add(headLeft, java.awt.BorderLayout.WEST);
+        cardHead.add(lblSelected, java.awt.BorderLayout.EAST);
+
+        roomTable.setBackground(CARD_BG);
         roomTable.setForeground(TEXT_LIGHT);
-        roomTable.setSelectionBackground(ROW_SELECTED);
-        roomTable.setSelectionForeground(ACCENT_YELLOW);
-        roomTable.setGridColor(BORDER_COLOR);
-        roomTable.setRowHeight(32);
-        roomTable.setIntercellSpacing(new Dimension(0, 1));
-        roomTable.setShowHorizontalLines(true);
+        roomTable.setRowHeight(42);
         roomTable.setShowVerticalLines(false);
+        roomTable.setShowHorizontalLines(true);
+        roomTable.setGridColor(ROW_LINE);
+        roomTable.setIntercellSpacing(new Dimension(0, 1));
+        roomTable.setFillsViewportHeight(true);
+        roomTable.setSelectionBackground(ROW_PICKED);
+        roomTable.setSelectionForeground(TEXT_LIGHT);
         roomTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+
+        int[] widths = {60, 110, 150, 140, 140};
+        for (int i = 0; i < widths.length && i < roomTable.getColumnCount(); i++) {
+            roomTable.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+            roomTable.getColumnModel().getColumn(i).setCellRenderer(new PolishedCell());
+        }
 
         JTableHeader header = roomTable.getTableHeader();
         header.setReorderingAllowed(false);
-        header.setPreferredSize(new Dimension(header.getWidth(), 36));
+        header.setPreferredSize(new Dimension(10, 36));
+        header.setBackground(CARD_HEAD_BG);
         header.setDefaultRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value,
                     boolean isSelected, boolean hasFocus, int row, int column) {
-                JLabel label = (JLabel) super.getTableCellRendererComponent(
-                        table, value, isSelected, hasFocus, row, column);
-                label.setBackground(HEADER_BG);
-                label.setForeground(TEXT_MUTED);
-                label.setFont(new Font("Segoe UI", Font.BOLD, 12));
-                label.setOpaque(true);
-                if (column == PRICE_COL) {
-                    // header lines up with the right-aligned prices
-                    label.setHorizontalAlignment(SwingConstants.RIGHT);
-                    label.setBorder(BorderFactory.createCompoundBorder(
-                            BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR),
-                            BorderFactory.createEmptyBorder(0, 0, 0, 28)));
-                } else {
-                    label.setHorizontalAlignment(SwingConstants.CENTER);
-                    label.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR));
-                }
-                return label;
+                JLabel l = (JLabel) super.getTableCellRendererComponent(table, value, false, false, row, column);
+                l.setOpaque(true);
+                l.setBackground(CARD_HEAD_BG);
+                l.setForeground(sortArrow(column).isEmpty() ? FAINT : GOLD);
+                l.setFont(new Font("Segoe UI", Font.BOLD, 11));
+                l.setText(String.valueOf(value).toUpperCase() + sortArrow(column));
+                l.setHorizontalAlignment(alignFor(column));
+                l.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 0, ROW_LINE),
+                        paddingFor(column)));
+                return l;
             }
         });
+
+        roomTable.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+            @Override
+            public void mouseMoved(java.awt.event.MouseEvent e) {
+                int r = roomTable.rowAtPoint(e.getPoint());
+                if (r != hoverRow) {
+                    hoverRow = r;
+                    roomTable.repaint();
+                }
+            }
+        });
+        roomTable.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                hoverRow = -1;
+                roomTable.repaint();
+            }
+        });
+        roomTable.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+        jScrollPane1.setBorder(BorderFactory.createEmptyBorder());
+        jScrollPane1.getViewport().setBackground(CARD_BG);
+        jScrollPane1.setBackground(CARD_BG);
+        javax.swing.JPanel corner = new javax.swing.JPanel();
+        corner.setBackground(CARD_HEAD_BG);
+        jScrollPane1.setCorner(javax.swing.JScrollPane.UPPER_RIGHT_CORNER, corner);
+        styleSlimScrollBar(jScrollPane1.getVerticalScrollBar());
+        installEmptyStateViewport();
+
+        javax.swing.JPanel card = new javax.swing.JPanel(new java.awt.BorderLayout());
+        card.setBackground(CARD_BG);
+        card.setBorder(BorderFactory.createLineBorder(ROW_LINE));
+        card.add(cardHead, java.awt.BorderLayout.NORTH);
+        card.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        removeAll();
+        setLayout(new java.awt.BorderLayout(0, 12));
+        add(toolbar, java.awt.BorderLayout.NORTH);
+        add(card, java.awt.BorderLayout.CENTER);
+        revalidate();
+        repaint();
     }
 
-    // shows a friendly message in the table area when there are no rows
+    private javax.swing.JPanel buildFilterBar() {
+        javax.swing.JPanel bar = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
+        bar.setOpaque(false);
+
+        for (javax.swing.JComboBox<String> box : List.of(cmbStatus, cmbType)) {
+            com.mycompany.hotel_booking_system.utils.DarkInputs.styleComboBox(box, null);
+            box.setPreferredSize(new Dimension(150, 32));
+            box.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        }
+        cmbStatus.setToolTipText("Show rooms with this status");
+        cmbType.setToolTipText("Show rooms of this type");
+
+        bar.add(filterLabel("Status"));
+        bar.add(cmbStatus);
+        bar.add(javax.swing.Box.createHorizontalStrut(18));
+        bar.add(filterLabel("Type"));
+        bar.add(cmbType);
+
+        cmbStatus.addActionListener(e -> {
+            clearSelection();
+            refreshTable();
+        });
+        cmbType.addActionListener(e -> {
+            clearSelection();
+            refreshTable();
+        });
+        return bar;
+    }
+
+    private JLabel filterLabel(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        l.setForeground(TEXT_MUTED);
+        l.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
+        return l;
+    }
+
+    private void populateTypeFilter(List<Room> allRooms) {
+        String current = (String) cmbType.getSelectedItem();
+        List<String> types = allRooms.stream()
+                .map(Room::getRoomType)
+                .filter(Objects::nonNull)
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .collect(Collectors.toList());
+
+        javax.swing.DefaultComboBoxModel<String> model = new javax.swing.DefaultComboBoxModel<>();
+        model.addElement(TYPE_ALL);
+        for (String t : types) {
+            model.addElement(t);
+        }
+        cmbType.setModel(model);
+        cmbType.setSelectedItem(types.contains(current) || TYPE_ALL.equals(current) ? current : TYPE_ALL);
+    }
+
+    private boolean matchesFilters(Room r) {
+        String status = (String) cmbStatus.getSelectedItem();
+        if (status != null && !STATUS_ALL.equals(status) && !status.equalsIgnoreCase(r.getStatus())) {
+            return false;
+        }
+        String type = (String) cmbType.getSelectedItem();
+        if (type != null && !TYPE_ALL.equals(type) && !type.equalsIgnoreCase(r.getRoomType())) {
+            return false;
+        }
+        return true;
+    }
+
+    private static javax.swing.JPanel centered(java.awt.Component c) {
+        javax.swing.JPanel p = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        p.setOpaque(false);
+        p.add(c);
+        return p;
+    }
+
+    private static int alignFor(int column) {
+        if (column == 0) {
+            return SwingConstants.LEFT;
+        }
+        if (column == PRICE_COL) {
+            return SwingConstants.RIGHT;
+        }
+        return SwingConstants.CENTER;
+    }
+
+    private static javax.swing.border.Border paddingFor(int column) {
+        if (column == 0) {
+            return BorderFactory.createEmptyBorder(0, 18, 0, 6);
+        }
+        if (column == PRICE_COL) {
+            return BorderFactory.createEmptyBorder(0, 6, 0, 22);
+        }
+        return BorderFactory.createEmptyBorder(0, 6, 0, 6);
+    }
+
+    private static Color statusTint(String status) {
+        if ("Available".equalsIgnoreCase(status)) {
+            return AVAILABLE_COLOR;
+        }
+        if ("Maintenance".equalsIgnoreCase(status)) {
+            return MAINTENANCE_COLOR;
+        }
+        return FAINT;
+    }
+
     private void installEmptyStateViewport() {
         javax.swing.JViewport viewport = new javax.swing.JViewport() {
             @Override
@@ -160,172 +394,175 @@ public class roomsTablePanel extends javax.swing.JPanel {
                 g2.dispose();
             }
         };
+        viewport.setBackground(CARD_BG);
         jScrollPane1.setViewport(viewport);
         viewport.setView(roomTable);
     }
 
-    // dark, slim scrollbar to match the theme
-    private void styleScrollBar(javax.swing.JScrollBar bar) {
-        bar.setBackground(CONTENT_BG);
-        bar.setPreferredSize(bar.getOrientation() == javax.swing.JScrollBar.VERTICAL
-                ? new Dimension(10, 0) : new Dimension(0, 10));
+    private final class PolishedCell extends DefaultTableCellRenderer {
+
+        private boolean picked;
+        private boolean pill;
+        private Color tint;
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                boolean isSelected, boolean hasFocus, int row, int column) {
+            super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
+            picked = isSelected && column == 0;
+            pill = column == STATUS_COL;
+            setIcon(null);
+            setHorizontalAlignment(alignFor(column));
+            setBorder(paddingFor(column));
+            setBackground(isSelected ? ROW_PICKED : (row == hoverRow ? ROW_HOVER : CARD_BG));
+            setForeground(TEXT_LIGHT);
+            setFont(new Font("Segoe UI", Font.PLAIN, 13));
+
+            switch (column) {
+                case 0:
+
+                    setText(String.format("%03d", row + 1));
+                    setForeground(isSelected ? GOLD : FAINT);
+                    break;
+                case 1:
+                    setFont(new Font("Segoe UI Semibold", Font.PLAIN, 13));
+                    break;
+                case 2:
+                    setForeground(TEXT_MUTED);
+                    break;
+                case PRICE_COL:
+                    setFont(new Font("Segoe UI Semibold", Font.PLAIN, 13));
+                    break;
+                case STATUS_COL:
+                    tint = statusTint(String.valueOf(value));
+                    setForeground(tint);
+                    setFont(new Font("Segoe UI", Font.BOLD, 12));
+                    break;
+                default:
+                    break;
+            }
+            return this;
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics g) {
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(getBackground());
+            g2.fillRect(0, 0, getWidth(), getHeight());
+            if (picked) {
+                g2.setColor(GOLD);
+                g2.fillRect(0, 0, 3, getHeight());
+            }
+            if (pill) {
+                java.awt.FontMetrics fm = g2.getFontMetrics(getFont());
+                int w = fm.stringWidth(getText()) + 22;
+                int h = 24;
+                int x = (getWidth() - w) / 2;
+                int y = (getHeight() - h) / 2;
+                g2.setColor(new Color(tint.getRed(), tint.getGreen(), tint.getBlue(), 38));
+                g2.fillRoundRect(x, y, w, h, h, h);
+            }
+            g2.dispose();
+            setOpaque(false);
+            super.paintComponent(g);
+            setOpaque(true);
+        }
+    }
+
+    private static void styleSlimScrollBar(javax.swing.JScrollBar bar) {
+        bar.setPreferredSize(new Dimension(10, 10));
         bar.setUnitIncrement(16);
         bar.setUI(new javax.swing.plaf.basic.BasicScrollBarUI() {
             @Override
             protected void configureScrollBarColors() {
-                thumbColor = BORDER_COLOR;
-                trackColor = CONTENT_BG;
+                thumbColor = new Color(72, 83, 134);
+                trackColor = CARD_BG;
             }
 
             @Override
-            protected JButton createDecreaseButton(int orientation) {
+            protected JButton createDecreaseButton(int o) {
                 return zeroButton();
             }
 
             @Override
-            protected JButton createIncreaseButton(int orientation) {
+            protected JButton createIncreaseButton(int o) {
                 return zeroButton();
             }
 
             private JButton zeroButton() {
                 JButton b = new JButton();
                 b.setPreferredSize(new Dimension(0, 0));
-                b.setMinimumSize(new Dimension(0, 0));
-                b.setMaximumSize(new Dimension(0, 0));
                 return b;
             }
 
             @Override
-            protected void paintThumb(Graphics g, javax.swing.JComponent c, java.awt.Rectangle r) {
-                if (r.isEmpty()) {
-                    return;
-                }
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(isDragging ? ROW_SELECTED : thumbColor);
-                g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 8, 8);
+            protected void paintThumb(java.awt.Graphics g, javax.swing.JComponent c, java.awt.Rectangle r) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(thumbColor);
+                g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 6, 6);
                 g2.dispose();
-            }
-
-            @Override
-            protected void paintTrack(Graphics g, javax.swing.JComponent c, java.awt.Rectangle r) {
-                g.setColor(trackColor);
-                g.fillRect(r.x, r.y, r.width, r.height);
             }
         });
     }
 
-    private void styleActionButton(JButton btn, Color bg, Color fg) {
-        btn.setBackground(bg);
+    private void styleRoundButton(JButton btn, Color fill, Color outline, Color fg) {
+        btn.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
+            @Override
+            public void paint(java.awt.Graphics g, javax.swing.JComponent c) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                javax.swing.ButtonModel m = ((JButton) c).getModel();
+                boolean hover = m.isRollover() || m.isPressed();
+                int w = c.getWidth();
+                int h = c.getHeight();
+                if (fill != null) {
+                    g2.setColor(hover ? fill.brighter() : fill);
+                    g2.fillRoundRect(0, 0, w, h, 12, 12);
+                } else if (hover) {
+                    g2.setColor(new Color(255, 255, 255, 18));
+                    g2.fillRoundRect(0, 0, w, h, 12, 12);
+                }
+                if (outline != null) {
+                    g2.setColor(outline);
+                    g2.drawRoundRect(0, 0, w - 1, h - 1, 12, 12);
+                }
+                g2.dispose();
+                super.paint(g, c);
+            }
+        });
         btn.setForeground(fg);
         btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btn.setFocusPainted(false);
-        btn.setOpaque(true);
+        btn.setContentAreaFilled(false);
+        btn.setOpaque(false);
+        btn.setRolloverEnabled(true);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
+        btn.setBorder(BorderFactory.createEmptyBorder(7, 16, 7, 16));
     }
 
-    // ---------- center align ALL columns + green/red status dot ----------
-    private void styleTableColumns() {
-        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value,
-                    boolean isSelected, boolean hasFocus, int row, int column) {
-                JLabel label = (JLabel) super.getTableCellRendererComponent(
-                        table, value, isSelected, hasFocus, row, column);
-                if (column == PRICE_COL) {
-                    // money reads best right-aligned so the digits line up
-                    label.setHorizontalAlignment(SwingConstants.RIGHT);
-                    label.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 28));
-                } else {
-                    label.setHorizontalAlignment(SwingConstants.CENTER);
-                    label.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
-                }
-                if (isSelected) {
-                    label.setBackground(ROW_SELECTED);
-                    label.setForeground(ACCENT_YELLOW);
-                } else {
-                    label.setBackground(row % 2 == 0 ? ROW_EVEN : ROW_ODD);
-                    // the row counter is secondary info, so it's dimmer
-                    label.setForeground(column == 0 ? TEXT_FAINT : TEXT_LIGHT);
-                }
-                return label;
-            }
-        };
-        for (int i = 0; i < roomTable.getColumnCount(); i++) {
-            roomTable.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
-        }
-
-        // narrow "#" column; Room ID is the real identifier
-        javax.swing.table.TableColumn numCol = roomTable.getColumnModel().getColumn(0);
-        numCol.setPreferredWidth(56);
-        numCol.setMaxWidth(70);
-
-        // Custom centered renderer with colored dot for the Status column (index 4)
-        DefaultTableCellRenderer statusRenderer = new DefaultTableCellRenderer() {
-            private final Icon greenDot = createDotIcon(new Color(74, 222, 128), 9);
-            private final Icon redDot = createDotIcon(new Color(248, 113, 113), 9);
-
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value,
-                    boolean isSelected, boolean hasFocus, int row, int column) {
-                JLabel label = (JLabel) super.getTableCellRendererComponent(
-                        table, value, isSelected, hasFocus, row, column);
-                label.setHorizontalAlignment(SwingConstants.CENTER);
-                label.setIconTextGap(6);
-                if (isSelected) {
-                    label.setBackground(ROW_SELECTED);
-                    label.setForeground(ACCENT_YELLOW);
-                } else {
-                    label.setBackground(row % 2 == 0 ? ROW_EVEN : ROW_ODD);
-                    label.setForeground(TEXT_LIGHT);
-                }
-
-                String status = (value == null) ? "" : value.toString().trim();
-                if ("Available".equalsIgnoreCase(status)) {
-                    label.setIcon(greenDot);
-                } else if ("Maintenance".equalsIgnoreCase(status)) {
-                    label.setIcon(redDot);
-                } else {
-                    label.setIcon(null);
-                }
-                return label;
-            }
-        };
-        roomTable.getColumnModel().getColumn(4).setCellRenderer(statusRenderer);
-    }
-
-    private Icon createDotIcon(Color color, int size) {
-        return new Icon() {
-            @Override
-            public void paintIcon(Component c, Graphics g, int x, int y) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(color);
-                g2.fillOval(x, y, size, size);
-                g2.dispose();
-            }
-
-            @Override
-            public int getIconWidth() {
-                return size;
-            }
-
-            @Override
-            public int getIconHeight() {
-                return size;
-            }
-        };
-    }
-
-    // ---------- selection bar ----------
     private void initSelectionBar() {
+        btnEdit.setText("Edit");
+        btnDelete.setText("Delete");
+        btnDeleteAll.setText("Delete All");
+        styleRoundButton(btnEdit, ACCENT_GOLD_BTN, null, new Color(19, 23, 44));
+        styleRoundButton(btnDelete, null, new Color(239, 68, 68), new Color(252, 165, 165));
+        styleRoundButton(btnDeleteAll, null, null, new Color(248, 113, 113));
+        btnDeleteAll.setToolTipText("Delete every room (asks first)");
+
+        selectionBar.removeAll();
+        selectionBar.setOpaque(false);
+        selectionBar.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
+        selectionBar.add(btnEdit);
+        selectionBar.add(btnDelete);
         selectionBar.setVisible(false);
+
         btnEdit.addActionListener(e -> onEdit());
         btnDelete.addActionListener(e -> onDelete());
+        btnDeleteAll.addActionListener(e -> onDeleteAll());
     }
 
-    // ---------- row listener ----------
     private void initRowListener() {
 
         roomTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
@@ -353,8 +590,8 @@ public class roomsTablePanel extends javax.swing.JPanel {
             selectedRoom = sr.get();
 
             lblSelected.setForeground(TEXT_LIGHT);
-            lblSelected.setText("Selected: Room #" + selectedRoom.getRoomId()
-                    + " - " + selectedRoom.getRoomType());
+            lblSelected.setText("Selected  Room #" + selectedRoom.getRoomId()
+                    + "  ·  " + selectedRoom.getRoomType());
             selectionBar.setVisible(true);
         });
     }
@@ -366,61 +603,113 @@ public class roomsTablePanel extends javax.swing.JPanel {
         selectionBar.setVisible(false);
     }
 
-    // ---------- delete ----------
+    private void confirmAction(String title, String message, Runnable onYes) {
+        int choice = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                message,
+                title,
+                javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.WARNING_MESSAGE);
+
+        if (choice == javax.swing.JOptionPane.YES_OPTION) {
+            onYes.run();
+        }
+    }
+
     private void onDelete() {
         if (selectedRoom == null) {
             return;
         }
 
-        // a room that still has upcoming/current guests can't be deleted
         int roomId = selectedRoom.getRoomId();
-        List<com.mycompany.hotel_booking_system.models.Reservation> active
-                = new com.mycompany.hotel_booking_system.Service.ReservationService()
-                        .getActiveReservationsForRoom(roomId);
+        List<Reservation> active = reservationService.getActiveReservationsForRoom(roomId);
         if (!active.isEmpty()) {
-            StringBuilder list = new StringBuilder();
-            for (int i = 0; i < Math.min(active.size(), 5); i++) {
-                var r = active.get(i);
-                list.append("\n  • #").append(String.format("%03d", r.getReservationId()))
-                        .append("  ").append(r.getCustomerName())
-                        .append("  (").append(r.getCheckIn()).append(" → ").append(r.getCheckOut())
-                        .append(", ").append(r.getStatus()).append(")");
-            }
-            if (active.size() > 5) {
-                list.append("\n  … and ").append(active.size() - 5).append(" more");
-            }
             javax.swing.JOptionPane.showMessageDialog(
                     this,
                     "Room #" + roomId + " can't be deleted: it has "
                     + active.size() + (active.size() == 1 ? " active reservation" : " active reservations")
-                    + "." + list
+                    + "." + activeListText(active)
                     + "\n\nCancel or complete them first, or set the room to Maintenance instead.",
                     "Room In Use",
                     javax.swing.JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        int choice = javax.swing.JOptionPane.showConfirmDialog(
-                this,
-                "Delete room #" + roomId
-                + "?\nThis cannot be undone.",
-                "Confirm Delete",
-                javax.swing.JOptionPane.YES_NO_OPTION,
-                javax.swing.JOptionPane.WARNING_MESSAGE);
-
-        if (choice == javax.swing.JOptionPane.YES_OPTION) {
-            if (roomService.deleteRoom(roomId)) {
-                com.mycompany.hotel_booking_system.utils.Toast.show(this, "Room deleted.", "Green");
-            } else {
-                com.mycompany.hotel_booking_system.utils.Toast.show(this,
-                        "Couldn't delete the room: saving to rooms.json failed.", "Red");
-            }
-            clearSelection();
-            refreshTable();
-        }
+        confirmAction("Confirm Delete",
+                "Delete room #" + roomId + "?\nThis cannot be undone.",
+                () -> {
+                    if (roomService.deleteRoom(roomId)) {
+                        Toast.show(this, "Room deleted.", "Green");
+                    } else {
+                        Toast.show(this, "Couldn't delete the room: saving to rooms.json failed.", "Red");
+                    }
+                    clearSelection();
+                    refreshTable();
+                });
     }
 
-    // ---------- edit ----------
+    private void onDeleteAll() {
+        List<Room> all = new ArrayList<>(roomService.getAllRooms());
+        if (all.isEmpty()) {
+            return;
+        }
+
+        Object typed = javax.swing.JOptionPane.showInputDialog(this,
+                "This will permanently delete every room that has no active reservation.\n"
+                + "Rooms with upcoming or current guests are kept.\n"
+                + "Type DELETE to confirm:",
+                "Delete All Rooms", javax.swing.JOptionPane.WARNING_MESSAGE, null, null, "");
+        if (typed == null) {
+            return;
+        }
+        if (!"DELETE".equals(typed.toString().trim())) {
+            Toast.show(this, "Nothing was deleted (you didn't type DELETE).", "neutral");
+            return;
+        }
+
+        int deleted = 0;
+        int inUse = 0;
+        int failed = 0;
+        for (Room r : all) {
+            if (!reservationService.getActiveReservationsForRoom(r.getRoomId()).isEmpty()) {
+                inUse++;
+                continue;
+            }
+            if (roomService.deleteRoom(r.getRoomId())) {
+                deleted++;
+            } else {
+                failed++;
+            }
+        }
+
+        if (inUse > 0) {
+            Toast.show(this, inUse + " room(s) skipped: still have active reservations.", "neutral");
+        }
+        if (failed > 0) {
+            Toast.show(this, failed + " room(s) couldn't be deleted: saving failed.", "Red");
+        }
+        if (inUse == 0 && failed == 0) {
+            Toast.show(this, deleted + " room(s) deleted.", "Green");
+        }
+        clearSelection();
+        refreshTable();
+    }
+
+    private String activeListText(List<Reservation> active) {
+        StringBuilder list = new StringBuilder();
+        for (int i = 0; i < Math.min(active.size(), 5); i++) {
+            Reservation r = active.get(i);
+            list.append("\n  • #").append(String.format("%03d", r.getReservationId()))
+                    .append("  ").append(r.getCustomerName())
+                    .append("  (").append(r.getCheckIn()).append(" → ").append(r.getCheckOut())
+                    .append(", ").append(r.getStatus()).append(")");
+        }
+        if (active.size() > 5) {
+            list.append("\n  … and ").append(active.size() - 5).append(" more");
+        }
+        return list.toString();
+    }
+
     private void onEdit() {
         if (selectedRoom == null) {
             return;
@@ -428,7 +717,6 @@ public class roomsTablePanel extends javax.swing.JPanel {
         parent.showPanel(new updateRoomFormPanel(parent, selectedRoom));
     }
 
-    // called by the search bar
     public void search(String query) {
         currentQuery = (query == null) ? "" : query.trim().toLowerCase();
         clearSelection();
@@ -444,7 +732,6 @@ public class roomsTablePanel extends javax.swing.JPanel {
                 .collect(Collectors.toList());
     }
 
-    // matches room ID, type, price, or status
     private boolean matches(Room r, String q) {
         return has(String.valueOf(r.getRoomId()), q)
                 || has(r.getRoomType(), q)
@@ -455,20 +742,22 @@ public class roomsTablePanel extends javax.swing.JPanel {
         return Objects.toString(value, "").toLowerCase().contains(q);
     }
 
-    // reload from the service, keeping the current search applied
     public void refreshTable() {
 
-        List<Room> rooms
-                = filter(roomService.getAllRooms(), currentQuery);
+        List<Room> all = roomService.getAllRooms();
+        populateTypeFilter(all);
+
+        List<Room> rooms = filter(all, currentQuery).stream()
+                .filter(this::matchesFilters)
+                .collect(Collectors.toList());
 
         lblTotalRooms.setText(
-                "Total Rooms: " + rooms.size()
+                rooms.size() + (rooms.size() == 1 ? " room" : " rooms")
         );
 
         loadTable(rooms);
     }
 
-    // fills the table with whatever list you pass in
     private void loadTable(List<Room> rooms) {
         DefaultTableModel model = (DefaultTableModel) roomTable.getModel();
         model.setRowCount(0);
@@ -479,18 +768,13 @@ public class roomsTablePanel extends javax.swing.JPanel {
                 String.format("%03d", count++),
                 r.getRoomId(),
                 r.getRoomType(),
-                String.format("\u20B1%,.2f", r.getPrice()),
+                String.format("₱%,.2f", r.getPrice()),
                 r.getStatus()
             });
         }
-        jScrollPane1.getViewport().repaint();   // refresh the empty-state message
+        jScrollPane1.getViewport().repaint();
     }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -619,17 +903,16 @@ public class roomsTablePanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void btnDeleteAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteAllActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnDeleteAllActionPerformed
 
+    }//GEN-LAST:event_btnDeleteAllActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDelete;

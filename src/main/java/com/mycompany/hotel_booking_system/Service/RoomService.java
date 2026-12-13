@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.hotel_booking_system.Service;
 
 import java.io.IOException;
@@ -31,7 +27,6 @@ public class RoomService {
         load();
     }
 
-    // Load from file (creates an empty list if the file doesn't exist)
     public void load() {
         if (!Files.exists(filePath)) {
             rooms = new ArrayList<>();
@@ -42,15 +37,12 @@ public class RoomService {
             List<Room> loaded = gson.fromJson(json, listType);
             rooms = (loaded != null) ? loaded : new ArrayList<>();
             normalizeStatuses();
-        } catch (IOException | RuntimeException e) {   // RuntimeException = bad JSON
+        } catch (IOException | RuntimeException e) {
             rooms = new ArrayList<>();
             com.mycompany.hotel_booking_system.utils.DataFiles.reportUnreadable(filePath, e);
         }
     }
 
-    // A room is only "Available" or "Maintenance".
-    // Old values (Reserved, Occupied, Pending, ...) are turned into "Available" in memory,
-    // and the file is cleaned the next time it is saved.
     private void normalizeStatuses() {
         for (Room r : rooms) {
             if (!"Maintenance".equalsIgnoreCase(r.getStatus())) {
@@ -59,12 +51,6 @@ public class RoomService {
         }
     }
 
-    // Save to file
-    /**
-     * Writes all rooms to the file. Returns false if it failed; in that case the
-     * in-memory list is reloaded from disk so the app never shows unsaved changes.
-     * Writes to a temp file first so a crash mid-write can't corrupt rooms.json.
-     */
     public boolean save() {
         try {
             if (filePath.getParent() != null) {
@@ -76,12 +62,11 @@ public class RoomService {
             return true;
         } catch (IOException e) {
             System.err.println("Failed to save rooms: " + e.getMessage());
-            load();   // roll back to what is actually on disk
+            load();
             return false;
         }
     }
 
-    // CRUD helpers
     public List<Room> getAllRooms() {
         return new ArrayList<>(rooms);
     }
@@ -90,8 +75,6 @@ public class RoomService {
         return rooms.stream().filter(r -> r.getRoomId() == id).findFirst();
     }
 
-    // every room that can be booked: everything except rooms under maintenance
-    // (whether it is free on certain dates is checked by ReservationService.isRoomAvailable)
     public List<Room> getAvailableRooms() {
         return rooms.stream()
                 .filter(r -> !"Maintenance".equalsIgnoreCase(r.getStatus()))
@@ -100,10 +83,10 @@ public class RoomService {
 
     public boolean addRoom(Room room) {
         if (findById(room.getRoomId()).isPresent()) {
-            return false; // duplicate id
+            return false;
         }
         rooms.add(room);
-        return save();   // false if writing the file failed
+        return save();
     }
 
     public boolean updateStatus(int id, String newStatus) {
@@ -112,7 +95,7 @@ public class RoomService {
             return false;
         }
         room.get().setStatus(newStatus);
-        return save();   // false if writing the file failed
+        return save();
     }
 
     public boolean updateRoom(Room r) {
@@ -125,20 +108,14 @@ public class RoomService {
         room.get().setPrice(r.getPrice());
         room.get().setStatus(r.getStatus());
 
-        return save();   // false if writing the file failed
+        return save();
     }
 
     public boolean deleteRoom(int id) {
         boolean removed = rooms.removeIf(r -> r.getRoomId() == id);
-        return removed && save();   // false if not found or writing failed
+        return removed && save();
     }
 
-    /**
-     * Next room number: one higher than any room that exists OR that any
-     * reservation (past or present) points at. That way a deleted room's
-     * number is never handed out again, so old bookings can't attach
-     * themselves to a brand-new room.
-     */
     public int generateNextId() {
         int max = 0;
         for (Room r : rooms) {

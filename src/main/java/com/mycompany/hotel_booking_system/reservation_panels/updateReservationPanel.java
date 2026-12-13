@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package com.mycompany.hotel_booking_system.reservation_panels;
 
 import com.mycompany.hotel_booking_system.MainFrame;
@@ -17,10 +13,6 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.Optional;
 
-/**
- *
- * @author jeral
- */
 public class updateReservationPanel extends javax.swing.JPanel {
 
     private MainFrame parent;
@@ -28,10 +20,8 @@ public class updateReservationPanel extends javax.swing.JPanel {
     private final ReservationService reservationService = new ReservationService("data/reservations.json");
     private Reservation reservation;
 
-    // true while the form is being filled by code, so listeners don't react
     private boolean loading = false;
 
-    // ---------- helpers ----------
     private String toIso(Date d) {
         return d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().toString();
     }
@@ -40,7 +30,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
         return "Checked-In".equalsIgnoreCase(reservation.getStatus());
     }
 
-    // finished bookings (Completed or Cancelled) are read-only
     private boolean isCompleted() {
         return "Completed".equalsIgnoreCase(reservation.getStatus()) || isCancelled();
     }
@@ -49,7 +38,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
         return "Cancelled".equalsIgnoreCase(reservation.getStatus());
     }
 
-    // ---------- fill the form ----------
     private void initializeReservation(Reservation reservation) {
         loading = true;
 
@@ -68,8 +56,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
         loading = false;
     }
 
-    // Checked-In: room, check-in date and status are locked (only name and check-out can change)
-    // Completed: everything is read-only
     private void applyStatusLocks() {
         boolean locked = isCheckedIn() || isCompleted();
 
@@ -80,15 +66,12 @@ public class updateReservationPanel extends javax.swing.JPanel {
         dateCheckOut.setEnabled(!isCompleted());
         jTextField1.setEnabled(!isCompleted());
         saveButton.setEnabled(!isCompleted());
-        saveButton.setVisible(!isCompleted());   // nothing to save on a completed stay
+        saveButton.setVisible(!isCompleted());
         if (isCompleted()) {
             resetFormButton.setText("Back");
         }
     }
 
-    // ---------- rooms depend on the chosen dates ----------
-    // The reservation's own room is always listed.
-    // Other rooms are listed only if they are free on the chosen dates.
     private void loadAvailableRooms() {
         Room previous = (Room) cmbRoom.getSelectedItem();
         int preferredId = (previous != null) ? previous.getRoomId() : reservation.getRoomId();
@@ -113,9 +96,9 @@ public class updateReservationPanel extends javax.swing.JPanel {
                 String checkIn = toIso(in);
                 String checkOut = toIso(out);
 
-                for (Room r : roomService.getAvailableRooms()) {   // must skip Maintenance rooms
+                for (Room r : roomService.getAvailableRooms()) {
                     if (r.getRoomId() == reservation.getRoomId()) {
-                        continue;                                   // already added above
+                        continue;
                     }
                     if (reservationService.isRoomAvailable(
                             r.getRoomId(), checkIn, checkOut, reservation.getReservationId())) {
@@ -124,7 +107,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
                 }
             }
 
-            // keep the previous choice if it is still in the list
             for (int i = 0; i < cmbRoom.getItemCount(); i++) {
                 if (cmbRoom.getItemAt(i).getRoomId() == preferredId) {
                     cmbRoom.setSelectedIndex(i);
@@ -150,7 +132,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
             lblTotalPrice.setText(peso(0));
             return;
         }
-        double price = calculateTotalPrice(r.getPrice());   // shows "Invalid dates" itself if needed
+        double price = calculateTotalPrice(r.getPrice());
         if (price > 0) {
             lblTotalPrice.setText(peso(price));
         }
@@ -197,7 +179,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         if (!dateCheckOut.getDate().after(dateCheckIn.getDate())) {
             return "Check-out must be after check-in.";
         }
-        // dates can't be moved into the past (leaving an old date as it was is fine)
+
         LocalDate today = LocalDate.now();
         LocalDate newIn = LocalDate.parse(toIso(dateCheckIn.getDate()));
         LocalDate newOut = LocalDate.parse(toIso(dateCheckOut.getDate()));
@@ -207,20 +189,15 @@ public class updateReservationPanel extends javax.swing.JPanel {
         if (newOut.isBefore(today) && !newOut.toString().equals(reservation.getCheckOut())) {
             return "Check-out can't be moved to a past date.";
         }
-        return null;   // no errors
+        return null;
     }
 
-    /**
-     * Creates new form updateReservationPanel
-     */
     public updateReservationPanel(MainFrame parent, Reservation reservation) {
 
         initComponents();
         this.parent = parent;
         this.reservation = reservation;
 
-        // status is changed only from the Dashboard (Paid / Check In / Check Out / Cancel),
-        // so here it is just kept as it is
         cmbStatus.removeAllItems();
         cmbStatus.addItem(reservation.getStatus() == null ? "Pending" : reservation.getStatus());
 
@@ -228,12 +205,10 @@ public class updateReservationPanel extends javax.swing.JPanel {
         initializeReservation(this.reservation);
         updateLockNote();
 
-        // listeners are added after filling the form
         dateCheckIn.addPropertyChangeListener("date", e -> onDatesChanged());
         dateCheckOut.addPropertyChangeListener("date", e -> onDatesChanged());
     }
 
-    // ---------- theme: same dark card as the New Reservation form ----------
     private static final java.awt.Color CONTENT_BG = new java.awt.Color(24, 29, 54);
     private static final java.awt.Color CARD_BG = new java.awt.Color(36, 42, 74);
     private static final java.awt.Color INPUT_BG = new java.awt.Color(26, 31, 58);
@@ -288,7 +263,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         IDlabel.setForeground(ACCENT_GOLD);
 
         jTextField1.setPreferredSize(new java.awt.Dimension(260, 34));
-        jTextField1.setUI(new javax.swing.plaf.basic.BasicTextFieldUI());   // keeps the dark background when disabled
+        jTextField1.setUI(new javax.swing.plaf.basic.BasicTextFieldUI());
         jTextField1.setBackground(INPUT_BG);
         jTextField1.setForeground(TEXT_LIGHT);
         jTextField1.setDisabledTextColor(TEXT_MUTED);
@@ -318,7 +293,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
         addFormRow(form, 5, jLabel6, lblStatusValue);
         addFormRow(form, 6, jLabel8, lblTotalPrice);
 
-        // explains why some fields are greyed out (Checked-In / Completed)
         lblLockNote.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 12));
         lblLockNote.setForeground(TEXT_MUTED);
         java.awt.GridBagConstraints note = new java.awt.GridBagConstraints();
@@ -387,7 +361,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         chooser.setBackground(INPUT_BG);
         chooser.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
         if (chooser.getDateEditor().getUiComponent() instanceof javax.swing.JTextField editor) {
-            editor.setUI(new javax.swing.plaf.basic.BasicTextFieldUI());   // keeps the dark background when disabled
+            editor.setUI(new javax.swing.plaf.basic.BasicTextFieldUI());
             editor.setBackground(INPUT_BG);
             editor.setForeground(TEXT_LIGHT);
             editor.setDisabledTextColor(TEXT_MUTED);
@@ -410,7 +384,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
         btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(9, 18, 9, 18));
     }
 
-    // rooms in the dropdown show their nightly price on the right
     private void installRoomPriceRenderer() {
         cmbRoom.setRenderer(new javax.swing.ListCellRenderer<Room>() {
             private final javax.swing.JPanel row = new javax.swing.JPanel(new java.awt.BorderLayout(12, 0));
@@ -447,7 +420,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
     }
 
     public void onDiscard() {
-        if (isCompleted()) {   // read-only: nothing to discard
+        if (isCompleted()) {
             parent.showPanel(new reservationManagementPanel(parent));
             return;
         }
@@ -465,7 +438,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
         }
     }
 
-    // ignores this reservation itself, so it never conflicts with its own dates
     private boolean checkRoomAvailable(int roomId, String checkIn, String checkOut) {
         if (!reservationService.isRoomAvailable(roomId, checkIn, checkOut, reservation.getReservationId())) {
             Toast.show(
@@ -478,11 +450,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
         return true;
     }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -510,7 +477,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         jLabel6.setForeground(new java.awt.Color(255, 255, 255));
         jLabel6.setText("Status:");
 
-        lblTotalPrice.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblTotalPrice.setFont(new java.awt.Font("Segoe UI", 1, 24));
         lblTotalPrice.setForeground(new java.awt.Color(204, 255, 204));
         lblTotalPrice.setText("$10000");
 
@@ -519,7 +486,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24));
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("Update Reservation");
 
@@ -550,7 +517,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
         jLabel7.setForeground(new java.awt.Color(255, 255, 255));
         jLabel7.setText("Id:");
 
-        IDlabel.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        IDlabel.setFont(new java.awt.Font("Segoe UI", 1, 12));
         IDlabel.setForeground(new java.awt.Color(255, 255, 255));
         IDlabel.setText("0");
 
@@ -638,7 +605,7 @@ public class updateReservationPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void resetFormButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_resetFormButtonActionPerformed
-        onDiscard();   // TODO add your handling code here:
+        onDiscard();
     }//GEN-LAST:event_resetFormButtonActionPerformed
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
@@ -649,7 +616,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
             return;
         }
 
-        // everything is valid, build the updated Reservation
         String checkInDate = toIso(dateCheckIn.getDate());
         String checkOutDate = toIso(dateCheckOut.getDate());
 
@@ -661,7 +627,6 @@ public class updateReservationPanel extends javax.swing.JPanel {
         double price = calculateTotalPrice(selectedRoom.getPrice());
         lblTotalPrice.setText(peso(price));
 
-        // a cancelled reservation holds no room, so only check the other statuses
         if (!"Cancelled".equalsIgnoreCase(status)
                 && !checkRoomAvailable(roomId, checkInDate, checkOutDate)) {
             return;
@@ -680,14 +645,13 @@ public class updateReservationPanel extends javax.swing.JPanel {
 
     private void cmbRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbRoomActionPerformed
         if (!loading) {
-            updatePrice();   // new room -> new price
+            updatePrice();
         }
     }//GEN-LAST:event_cmbRoomActionPerformed
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
 
+    }//GEN-LAST:event_jTextField1ActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel IDlabel;

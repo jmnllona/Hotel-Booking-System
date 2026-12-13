@@ -1,13 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.hotel_booking_system.models;
 
-/**
- *
- * @author jeral
- */
 public class Reservation {
     private int reservationId;
     private String customerName;
@@ -17,7 +9,6 @@ public class Reservation {
     private double totalPrice;
     private String status;
 
-    // Constructor
          public Reservation() {
         this.reservationId = 0;
         this.customerName = "";
@@ -27,7 +18,7 @@ public class Reservation {
         this.totalPrice = 0;
         this.status = "";
     }
-         
+
     public Reservation(int reservationId, String customerName, int roomId,
                        String checkIn, String checkOut, double totalPrice, String status) {
         this.reservationId = reservationId;
@@ -38,11 +29,7 @@ public class Reservation {
         this.totalPrice = totalPrice;
         this.status = status;
     }
-    
-    
- 
 
-    // Getters
     public int getReservationId() {
         return reservationId;
     }
@@ -71,7 +58,6 @@ public class Reservation {
         return status;
     }
 
-    // Setters
     public void setReservationId(int reservationId) {
         this.reservationId = reservationId;
     }
