@@ -31,9 +31,6 @@ import javax.swing.table.JTableHeader;
 public class roomsTablePanel extends javax.swing.JPanel {
 
     private static final Color CONTENT_BG = new Color(24, 29, 54);
-    private static final Color ROW_SELECTED = new Color(72, 83, 134);
-    private static final Color BORDER_COLOR = new Color(58, 67, 110);
-    private static final Color ACCENT_YELLOW = new Color(250, 204, 21);
     private static final Color TEXT_LIGHT = new Color(241, 245, 249);
     private static final Color TEXT_MUTED = new Color(180, 190, 215);
     private static final String DEFAULT_SELECTION_TEXT = "Select a row to edit/delete";
